@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dyslexia Learning Companion</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="popup-container">
+        <header class="popup-header">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M9.5 2C8.11929 2 7 3.11929 7 4.5C7 5.88071 8.11929 7 9.5 7C10.8807 7 12 5.88071 12 4.5C12 3.11929 10.8807 2 9.5 2Z" fill="currentColor"/>
+                    <path d="M9 9C7.89543 9 7 9.89543 7 11V20C7 21.1046 7.89543 22 9 22H15C16.1046 22 17 21.1046 17 20V11C17 9.89543 16.1046 9 15 9H9Z" fill="currentColor"/>
+                </svg>
+            </div>
+            <h1>Dyslexia Companion</h1>
+        </header>
+
+        <main class="popup-main">
+            <div class="toggle-section">
+                <label class="toggle-label">
+                    <input type="checkbox" id="enableExtension" class="toggle-input">
+                    <span class="toggle-slider"></span>
+                    <span class="toggle-text">Enable on this page</span>
+                </label>
+            </div>
+
+            <div class="quick-settings" id="quickSettings" style="display: none;">
+                <div class="setting-group">
+                    <label for="fontSelect">Font:</label>
+                    <select id="fontSelect" class="setting-select">
+                        <option value="lexend">Lexend</option>
+                        <option value="opendyslexic">OpenDyslexic</option>
+                        <option value="comic-neue">Comic Neue</option>
+                        <option value="default">Default</option>
+                    </select>
+                </div>
+
+                <div class="setting-group">
+                    <label for="fontSizeRange">Font Size: <span id="fontSizeValue">18px</span></label>
+                    <input type="range" id="fontSizeRange" min="12" max="32" value="18" class="setting-range">
+                </div>
+
+                <div class="setting-group">
+                    <label for="themeSelect">Theme:</label>
+                    <select id="themeSelect" class="setting-select">
+                        <option value="light">Light</option>
+                        <option value="dark">Dark</option>
+                        <option value="sepia">Sepia</option>
+                    </select>
+                </div>
+
+                <div class="setting-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="highlightLinks">
+                        <span class="checkbox-text">Highlight Links</span>
+                    </label>
+                </div>
+
+                <div class="setting-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="increaseSpacing">
+                        <span class="checkbox-text">Increase Spacing</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button id="openWebApp" class="btn btn-primary">
+                    Open Web App
+                </button>
+                <button id="resetPage" class="btn btn-secondary" style="display: none;">
+                    Reset Page
+                </button>
+            </div>
+        </main>
+
+        <footer class="popup-footer">
+            <p>Making the web more accessible</p>
+        </footer>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

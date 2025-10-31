@@ -1,0 +1,15 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background circle -->
+  <circle cx="64" cy="64" r="60" fill="#3B82F6"/>
+  
+  <!-- Book/Brain icon -->
+  <path d="M40 35C40 32.2386 42.2386 30 45 30H55C57.7614 30 60 32.2386 60 35V95C60 97.7614 57.7614 100 55 100H45C42.2386 100 40 97.7614 40 95V35Z" fill="white" opacity="0.9"/>
+  <path d="M68 35C68 32.2386 70.2386 30 73 30H83C85.7614 30 88 32.2386 88 35V95C88 97.7614 85.7614 100 83 100H73C70.2386 100 68 97.7614 68 95V35Z" fill="white" opacity="0.9"/>
+  
+  <!-- Highlight line -->
+  <rect x="35" y="58" width="58" height="6" rx="3" fill="#FFB800"/>
+  
+  <!-- Bottom curve (book binding) -->
+  <path d="M40 95 Q64 105 88 95" stroke="white" stroke-width="3" fill="none" opacity="0.7"/>
+</svg>
+

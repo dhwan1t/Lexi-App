@@ -1,0 +1,350 @@
+/* Dyslexia Learning Companion - Content Script Styles */
+
+/* Font Faces */
+@font-face {
+  font-family: 'Lexend';
+  src: url('chrome-extension://__MSG_@@extension_id__/fonts/Lexend-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'OpenDyslexic';
+  src: url('chrome-extension://__MSG_@@extension_id__/fonts/OpenDyslexic-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Comic Neue';
+  src: url('chrome-extension://__MSG_@@extension_id__/fonts/ComicNeue-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Base transformations */
+.dyslexia-transformed {
+  transition: all 0.3s ease !important;
+}
+
+/* Font variations */
+.dyslexia-font-lexend {
+  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+
+.dyslexia-font-opendyslexic {
+  font-family: 'OpenDyslexic', sans-serif !important;
+}
+
+.dyslexia-font-comic-neue {
+  font-family: 'Comic Neue', cursive, sans-serif !important;
+}
+
+.dyslexia-font-default {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+
+/* Link highlighting */
+.dyslexia-link-highlight {
+  background-color: rgba(59, 130, 246, 0.1) !important;
+  border-radius: 3px !important;
+  padding: 2px 4px !important;
+  text-decoration: underline !important;
+  text-decoration-color: #3b82f6 !important;
+  text-decoration-thickness: 2px !important;
+  transition: all 0.2s ease !important;
+}
+
+.dyslexia-link-highlight:hover {
+  background-color: rgba(59, 130, 246, 0.2) !important;
+  text-decoration-thickness: 3px !important;
+}
+
+/* Theme variations */
+.dyslexia-theme-light {
+  background-color: #ffffff !important;
+  color: #1f2937 !important;
+}
+
+.dyslexia-theme-dark {
+  background-color: #1f2937 !important;
+  color: #f9fafb !important;
+}
+
+.dyslexia-theme-dark a {
+  color: #60a5fa !important;
+}
+
+.dyslexia-theme-sepia {
+  background-color: #fef7ed !important;
+  color: #92400e !important;
+}
+
+.dyslexia-theme-sepia a {
+  color: #c2410c !important;
+}
+
+/* Spacing improvements */
+.dyslexia-spacing-enhanced {
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.15em !important;
+  line-height: 1.8 !important;
+}
+
+/* Element-specific improvements */
+.dyslexia-transformed h1,
+.dyslexia-transformed h2,
+.dyslexia-transformed h3,
+.dyslexia-transformed h4,
+.dyslexia-transformed h5,
+.dyslexia-transformed h6 {
+  margin-bottom: 0.8em !important;
+  margin-top: 1.2em !important;
+  font-weight: 600 !important;
+}
+
+.dyslexia-transformed p {
+  margin-bottom: 1em !important;
+  max-width: 75ch !important;
+}
+
+.dyslexia-transformed ul,
+.dyslexia-transformed ol {
+  margin-bottom: 1em !important;
+  padding-left: 2em !important;
+}
+
+.dyslexia-transformed li {
+  margin-bottom: 0.5em !important;
+}
+
+.dyslexia-transformed blockquote {
+  border-left: 4px solid #3b82f6 !important;
+  padding-left: 1.5em !important;
+  margin: 1.5em 0 !important;
+  font-style: italic !important;
+}
+
+.dyslexia-transformed code {
+  font-family: 'SF Mono', Monaco, 'Courier New', monospace !important;
+  background-color: rgba(59, 130, 246, 0.1) !important;
+  padding: 2px 6px !important;
+  border-radius: 3px !important;
+}
+
+.dyslexia-transformed pre {
+  background-color: rgba(59, 130, 246, 0.05) !important;
+  padding: 1em !important;
+  border-radius: 6px !important;
+  overflow-x: auto !important;
+}
+
+/* TTS Highlight Overlay */
+.dyslexia-tts-highlight {
+  background-color: #fde047 !important;
+  border-radius: 2px !important;
+  padding: 1px 3px !important;
+  animation: dyslexia-pulse 1s ease-in-out infinite !important;
+  transition: all 0.2s ease !important;
+}
+
+@keyframes dyslexia-pulse {
+  0%, 100% {
+    background-color: #fde047;
+  }
+  50% {
+    background-color: #fef08a;
+  }
+}
+
+/* Reading Line Highlight */
+.dyslexia-reading-line {
+  position: relative !important;
+}
+
+.dyslexia-reading-line::before {
+  content: '' !important;
+  position: absolute !important;
+  left: -10px !important;
+  right: -10px !important;
+  top: -2px !important;
+  bottom: -2px !important;
+  background-color: rgba(59, 130, 246, 0.08) !important;
+  border-left: 3px solid #3b82f6 !important;
+  border-radius: 4px !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+}
+
+/* Focus Mode (Dim surrounding text) */
+.dyslexia-focus-mode .dyslexia-dimmed {
+  opacity: 0.3 !important;
+  transition: opacity 0.3s ease !important;
+}
+
+.dyslexia-focus-mode .dyslexia-focused {
+  opacity: 1 !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+/* Floating Control Panel */
+.dyslexia-floating-controls {
+  position: fixed !important;
+  bottom: 20px !important;
+  right: 20px !important;
+  background: white !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 12px !important;
+  padding: 12px !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+  z-index: 999999 !important;
+  display: flex !important;
+  gap: 8px !important;
+  align-items: center !important;
+  animation: dyslexia-slideIn 0.3s ease !important;
+}
+
+@keyframes dyslexia-slideIn {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.dyslexia-floating-controls button {
+  width: 36px !important;
+  height: 36px !important;
+  border: none !important;
+  background: #f3f4f6 !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s ease !important;
+}
+
+.dyslexia-floating-controls button:hover {
+  background: #3b82f6 !important;
+  color: white !important;
+  transform: translateY(-2px) !important;
+}
+
+.dyslexia-floating-controls button.active {
+  background: #3b82f6 !important;
+  color: white !important;
+}
+
+/* Status Indicator */
+.dyslexia-status-indicator {
+  position: fixed !important;
+  top: 20px !important;
+  right: 20px !important;
+  background: #3b82f6 !important;
+  color: white !important;
+  padding: 8px 16px !important;
+  border-radius: 20px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3) !important;
+  z-index: 999999 !important;
+  animation: dyslexia-fadeInSlide 0.5s ease !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+@keyframes dyslexia-fadeInSlide {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.dyslexia-status-indicator.dyslexia-status-hiding {
+  animation: dyslexia-fadeOut 0.3s ease forwards !important;
+}
+
+@keyframes dyslexia-fadeOut {
+  to {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+}
+
+.dyslexia-status-dot {
+  width: 8px !important;
+  height: 8px !important;
+  background: #4ade80 !important;
+  border-radius: 50% !important;
+  animation: dyslexia-blink 2s ease-in-out infinite !important;
+}
+
+@keyframes dyslexia-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* Smooth Scrolling */
+html.dyslexia-smooth-scroll {
+  scroll-behavior: smooth !important;
+}
+
+/* Accessibility - Focus Indicators */
+.dyslexia-transformed :focus {
+  outline: 2px solid #3b82f6 !important;
+  outline-offset: 2px !important;
+  border-radius: 2px !important;
+}
+
+/* Print Styles */
+@media print {
+  .dyslexia-floating-controls,
+  .dyslexia-status-indicator {
+    display: none !important;
+  }
+  
+  .dyslexia-transformed {
+    color: #000 !important;
+    background: #fff !important;
+  }
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+  .dyslexia-transformed {
+    color: #000 !important;
+    background: #fff !important;
+  }
+  
+  .dyslexia-link-highlight {
+    border: 2px solid #000 !important;
+  }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .dyslexia-transformed,
+  .dyslexia-link-highlight,
+  .dyslexia-floating-controls,
+  .dyslexia-floating-controls button {
+    transition: none !important;
+    animation: none !important;
+  }
+}

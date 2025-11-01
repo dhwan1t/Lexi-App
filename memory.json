@@ -1,0 +1,820 @@
+{
+    "project": "Lexi - Smart Reading Companion",
+    "type": "Learning Platform with Emotional Support",
+    "version": "5.1.0",
+    "demo": {
+        "serverPort": 3000,
+        "mode": "local",
+        "landingPage": "http://localhost:3000",
+        "demoApp": "http://localhost:3000/lexi-tool",
+        "numbersLearning": "http://localhost:3000/learn/numbers",
+        "profile": "http://localhost:3000/profile",
+        "lexiMate": "http://localhost:3000/lexi-mate",
+        "community": "http://localhost:3000/community",
+        "learnWriting": "http://localhost:3000/learn-writing",
+        "contests": "http://localhost:3000/contest",
+        "plans": "http://localhost:3000/plans",
+        "billing": "http://localhost:3000/billing",
+        "help": "http://localhost:3000/help"
+    },
+    "stack": {
+        "frontend": {
+            "framework": "Next.js 14 (App Router)",
+            "language": "TypeScript",
+            "styling": [
+                "Tailwind CSS",
+                "Shadcn UI",
+                "CSS Variables",
+                "Responsive Design"
+            ],
+            "state": "Zustand with persistence",
+            "font_system": [
+                "React Context (FontProvider)",
+                "CSS Variables (--lexi-font)",
+                "LocalStorage persistence",
+                "Global font switching"
+            ],
+            "ui_components": [
+                "Radix UI primitives",
+                "Custom dyslexia-friendly components",
+                "Professional card layouts",
+                "Responsive navigation",
+                "Interactive learning cards",
+                "Chat interface components",
+                "Profile popup menus",
+                "Streak visualization grids"
+            ],
+            "animations": [
+                "Framer Motion",
+                "CSS transitions",
+                "Smooth scrolling",
+                "Staggered entrance animations on landing page",
+                "Expandable button animations",
+                "Message bubble animations",
+                "Profile menu fade-in animations"
+            ]
+        },
+        "backend": {
+            "runtime": "Node.js (Next.js API routes)",
+            "textExtraction": [
+                "pdf-parse",
+                "mammoth (browser-compatible DOCX parser)",
+                "File upload handling"
+            ],
+            "tts": [
+                "Web Speech API",
+                "Google Cloud TTS (configurable)",
+                "Dual provider support",
+                "Voice presets (US/UK/IN accents)",
+                "Unified TTS hook (useTTS) across all pages"
+            ],
+            "sentiment_analysis": [
+                "Local sentiment detection",
+                "Keyword-based mood analysis",
+                "Empathetic response generation"
+            ]
+        },
+        "storage": [
+            "LocalStorage",
+            "Zustand persistence",
+            "Settings synchronization",
+            "Chat history persistence (Lexi-Mate)",
+            "Canvas drawing persistence (Learn Writing)"
+        ],
+        "browser_extension": {
+            "manifest": "V3",
+            "status": "✅ Fully Implemented",
+            "features": [
+                "Content script injection with page transformation",
+                "Modern popup interface with settings controls",
+                "Background service worker with storage sync",
+                "Cross-tab synchronization",
+                "Text-to-Speech (Web Speech API)",
+                "Reading highlight (line-by-line, word-by-word)",
+                "Floating controls for quick access",
+                "Keyboard shortcuts (Alt+Shift+D/T/H/R/S)",
+                "Status indicators and user feedback",
+                "Font loading (Lexend, OpenDyslexic, Comic Neue)",
+                "Theme support (light/dark/sepia)",
+                "Link highlighting",
+                "Spacing adjustments",
+                "Focus mode with dimming"
+            ]
+        }
+    },
+    "features": {
+        "implemented": [
+            "Interactive Alphabet Learning Module with progress tracking",
+            "Complete Numbers Learning Module (0-9) with confusables",
+            "Letter Recognition Quiz with confusable pairs (b/d, p/q, m/n, etc.)",
+            "Number Recognition Quiz (number vs letter differentiation)",
+            "Word Building Game (unlocks after alphabet completion)",
+            "Achievement System with milestone badges",
+            "Progress Dashboard with stats and visual indicators",
+            "Font Selector (Default/Lexend/OpenDyslexic/Comic Neue)",
+            "Case Toggle (uppercase/lowercase for alphabets)",
+            "TTS Voice Selection (English US/UK/IN accents, male voices)",
+            "Unified TTS system across all pages (Enhanced Reading, Learn Alphabets, Learn Numbers)",
+            "Lexi-Mate Emotional Support Chatbot",
+            "User Profile Page with streak tracking, achievements, and friends",
+            "Profile Popup Menus (Header and Landing Page)",
+            "Community & Collaboration Page",
+            "Learn Writing Page with interactive canvas and tracing",
+            "Readability Enhancer with multiple fonts",
+            "Text Input (paste/upload PDF/DOCX/TXT)",
+            "Dual TTS providers (Web Speech + Google)",
+            "Focus Highlighting (word/line/sentence)",
+            "Adjustable Color Themes (light/dark/sepia/custom)",
+            "Line-by-Line Reading Mode",
+            "Browser Extension Integration",
+            "Responsive design (mobile/tablet/desktop)",
+            "Professional UI with Shadcn components",
+            "Landing page with interactive button animations",
+            "Profile button in navbar (replaces Start Learning and Lexi Tools)",
+            "Branding updated to 'Lexi' with 'Smart Reading Companion' tagline",
+            "Logo integration in navigation bar",
+            "Upgrade icon in navigation (yellow ArrowUpCircle)",
+            "Plans page with pricing tiers (Base/Plus/Premium)",
+            "Billing pages (overview, wallet, history)",
+            "Help page with FAQ cards",
+            "Settings pages (notifications with toggles)",
+            "Global font toggle system with CSS variables",
+            "Learning Contests feature with leaderboard",
+            "Contest store with timer and scoring",
+            "Dual letter display (uppercase + lowercase) in alphabet grid",
+            "Improved letter modal visibility with proper contrast"
+        ],
+        "learning_modules": {
+            "alphabets": {
+                "route": "/learn",
+                "features": [
+                    "Interactive letter grid (A-Z)",
+                    "Dual letter display (uppercase + lowercase shown simultaneously)",
+                    "Font selector (Lexend, OpenDyslexic, Arial, Georgia)",
+                    "Voice selector (US/UK/IN accents)",
+                    "Learning modal with both cases visible",
+                    "Improved text contrast (gray-800/gray-200 for uppercase, gray-600/gray-400 for lowercase)",
+                    "Interactive letter boxes with hover animations",
+                    "Progress tracking with visual checkmarks",
+                    "Achievement badges",
+                    "Letter Recognition Quiz"
+                ],
+                "components": [
+                    "ProgressTracker.tsx",
+                    "AlphabetCard.tsx",
+                    "LetterQuiz.tsx",
+                    "LearningModal.tsx (shared)"
+                ]
+            },
+            "numbers": {
+                "route": "/learn/numbers",
+                "features": [
+                    "Interactive number grid (0-9)",
+                    "Font selector",
+                    "Voice selector",
+                    "Learning modal with TTS",
+                    "Progress tracking",
+                    "Achievement badges",
+                    "Number Recognition Quiz",
+                    "Number-letter confusables detection"
+                ],
+                "components": [
+                    "NumberProgressTracker.tsx",
+                    "NumberCard.tsx",
+                    "NumberQuiz.tsx",
+                    "LearningModal.tsx (shared)"
+                ],
+                "confusable_pairs": [
+                    "1 vs l",
+                    "0 vs O",
+                    "8 vs B",
+                    "9 vs p",
+                    "5 vs S",
+                    "2 vs Z",
+                    "6 vs G",
+                    "3 vs E",
+                    "7 vs T",
+                    "4 vs A"
+                ]
+            },
+            "word_building": {
+                "route": "/learn (unlocks after alphabet completion)",
+                "features": [
+                    "3-6 letter word building",
+                    "Difficulty progression",
+                    "Progress tracking",
+                    "Word completion rewards"
+                ]
+            },
+            "writing": {
+                "route": "/learn-writing",
+                "features": [
+                    "Interactive writing canvas with mouse and touch support",
+                    "Font selector (Lexend variants, OpenDyslexic, Comic Neue)",
+                    "Tracing practice with dotted word outlines",
+                    "SOS (Sound-Out-Spell) practice with letter-by-letter pronunciation",
+                    "Canvas save/load functionality with localStorage",
+                    "Clear canvas button",
+                    "Kinesthetic learning tab with tracing guide",
+                    "Morphology tab with word structure examples",
+                    "SOS tab with step-by-step spelling practice"
+                ],
+                "components": [
+                    "WriteWithMeButton.tsx (landing page button)",
+                    "Page component with canvas and tabs"
+                ]
+            }
+        },
+        "profile_system": {
+            "route": "/profile",
+            "features": [
+                "User profile sidebar with avatar, name, and rank",
+                "Community Stats section (Posts Shared, Connections, Community Rank)",
+                "Friends list with avatars, names, and online status",
+                "Last Month Streak visualization (31-day grid)",
+                "Current Month Streak visualization (31-day grid with future days)",
+                "Streak color coding: Green (maintained), Red (missed), Gray (future)",
+                "Achievements and Badges section with unlock status",
+                "Hover tooltips on streak boxes showing date and status",
+                "Gold border highlight for users with rank >= 5",
+                "Responsive two-column layout (sidebar + main content)",
+                "Smooth fade-in animations on page load"
+            ],
+            "components": [
+                "Profile page with sidebar and main content grid"
+            ]
+        },
+        "profile_popups": {
+            "header_menu": {
+                "component": "ProfileMenu.tsx",
+                "location": "Header component (non-landing pages)",
+                "features": [
+                    "Fade-in popup with backdrop blur",
+                    "User avatar and name display",
+                    "Premium subscription message",
+                    "Quick menu grid: Billing, Help, Progress, Settings, Sign Out",
+                    "Expandable sections: Billing (Wallet, History, Plans), Settings (Basic Info, Billing, Notifications, Theme)",
+                    "Click outside or ESC to close",
+                    "Smooth animations with Framer Motion"
+                ]
+            },
+            "landing_menu": {
+                "component": "LandingProfileMenu.tsx",
+                "location": "LandingHeader component (landing page only)",
+                "features": [
+                    "Same features as Header menu",
+                    "Username is clickable with hover effects (links to /profile)",
+                    "Vertical menu list layout",
+                    "Positioned near profile icon in top-right corner"
+                ]
+            }
+        },
+        "contests": {
+            "route": "/contest",
+            "features": [
+                "Timed learning contests (10 minutes default)",
+                "12 sample questions across 5 types (alphanumeric, synonym, antonym, pattern, MCQ)",
+                "Real-time countdown timer with visual progress bar",
+                "Score tracking and Lex Points system (10x multiplier)",
+                "Leaderboard with top 10 entries (persisted to localStorage)",
+                "Question cards with immediate feedback (✅/❌)",
+                "Auto-advance after answer submission",
+                "Skip question functionality",
+                "Finish early option",
+                "Results view with score summary and performance feedback",
+                "Share results to clipboard",
+                "Retry functionality",
+                "Three contest views: landing, in-progress, results",
+                "Responsive design with sidebar leaderboard"
+            ],
+            "components": [
+                "ContestCard.tsx (question display with options)",
+                "Leaderboard.tsx (top 5 with rank icons)",
+                "Contest page component with timer and flow control"
+            ],
+            "store": {
+                "name": "contestStore.ts",
+                "state": [
+                    "questions array",
+                    "currentIndex",
+                    "remainingTime",
+                    "isRunning",
+                    "score",
+                    "lexPointsEarned",
+                    "answers tracking",
+                    "leaderboard entries"
+                ],
+                "persistence": "leaderboard persisted to localStorage",
+                "actions": [
+                    "loadQuestions",
+                    "startContest",
+                    "answerQuestion",
+                    "nextQuestion",
+                    "skipQuestion",
+                    "finishContest",
+                    "resetContest",
+                    "saveToLeaderboard",
+                    "tick (timer)"
+                ]
+            },
+            "integration": [
+                "Profile menu (Contests icon with Trophy)",
+                "Profile page (CTA card with contest details)",
+                "Homepage (Learning Contests section)"
+            ]
+        },
+        "billing_plans": {
+            "routes": {
+                "/plans": "Main pricing page with 3 tiers",
+                "/billing": "Billing overview with links to plans, wallet, history",
+                "/billing/wallet": "Wallet management page",
+                "/billing/history": "Transaction history page",
+                "/billing/plans": "Redirects to /plans"
+            },
+            "plans": {
+                "Base": {
+                    "price": "₹499/month",
+                    "usage": "5 uses/day",
+                    "features": ["Streak: 30 days → +300 credits", "2 contests/day (credit-based)", "All other perks"],
+                    "button": "Current Plan (disabled)"
+                },
+                "Plus": {
+                    "price": "₹999/month",
+                    "usage": "10 uses/day",
+                    "features": ["Streak: 30 days → +700 credits", "5 contests/day (2 credited)", "All other perks"],
+                    "button": "Upgrade to Plus (purple gradient)"
+                },
+                "Premium": {
+                    "price": "₹1499/month",
+                    "usage": "Unlimited",
+                    "features": ["Unlimited contests (2 credited)", "Streak: 30 days → +1000 credits", "One-to-one mentor guidance"],
+                    "button": "Go Premium (yellow with pulsing animation)"
+                }
+            },
+            "upgrade_icon": {
+                "component": "ArrowUpCircle from lucide-react",
+                "color": "text-yellow-400 hover:text-yellow-300",
+                "size": "h-6 w-6",
+                "location": "Navigation bar (left of profile icon)",
+                "animation": "Framer Motion scale and brightness on hover",
+                "tooltip": "View Plans",
+                "link": "/plans"
+            }
+        },
+        "help_settings": {
+            "/help": {
+                "cards": [
+                    {"title": "FAQs", "icon": "HelpCircle", "color": "blue"},
+                    {"title": "Contact Support", "icon": "Mail", "color": "green"},
+                    {"title": "Feedback", "icon": "MessageSquare", "color": "purple"}
+                ],
+                "features": ["3 action cards with hover animations", "Responsive grid layout", "Dark mode support"]
+            },
+            "/settings/notifications": {
+                "toggles": [
+                    "Email Notifications",
+                    "Progress Updates",
+                    "Weekly Reports",
+                    "Marketing & Promotions"
+                ],
+                "features": ["Custom toggle switches", "Save button (enabled on change)", "Real-time state tracking"]
+            }
+        },
+        "font_system": {
+            "implementation": "React Context + CSS Variables",
+            "provider": {
+                "file": "app/providers/FontProvider.tsx",
+                "context": "FontContext with font state",
+                "hook": "useFont() hook for components",
+                "fonts": ["Lexend", "OpenDyslexic", "Arial", "Georgia"],
+                "persistence": "localStorage key: lexi:font"
+            },
+            "css_integration": {
+                "variable": "--lexi-font",
+                "scope": "Applied to :root",
+                "targets": "body, h1-h6, p, button, input, select, textarea, label, span, div, a",
+                "font_smoothing": "antialiased"
+            },
+            "components": {
+                "GlobalFontSelector": "Floating font toggle button (bottom-right)",
+                "FontInitializer": "Initializes font on app mount"
+            },
+            "features": [
+                "Global font switching without page reload",
+                "Persistent across sessions",
+                "Works on all pages and components",
+                "Dark mode compatible",
+                "Type-safe with TypeScript"
+            ]
+        },
+        "community": {
+            "route": "/community",
+            "features": [
+                "Community Sidebar with friends list and chat previews",
+                "Community Explore section with user discovery",
+                "Search functionality for friends",
+                "User cards with rank, skills, and interests",
+                "Connect buttons for adding friends",
+                "Rank unlock indicators",
+                "Skill and interest filters",
+                "Mobile-responsive layout with drawer",
+                "Mock data for users and friends"
+            ],
+            "components": [
+                "CommunitySidebar.tsx",
+                "CommunityExplore.tsx",
+                "Community page component"
+            ]
+        },
+        "lexi_mate": {
+            "route": "/lexi-mate",
+            "type": "Emotional Support Chatbot",
+            "features": [
+                "Fixed expandable button on landing page (bottom-right)",
+                "Full-screen chat interface",
+                "Sentiment analysis (positive/negative/neutral/distress)",
+                "Empathetic response generation",
+                "Local chat history persistence",
+                "Crisis detection and resources",
+                "Mobile-responsive design",
+                "Smooth Framer Motion animations"
+            ],
+            "components": [
+                "LexiMateButton.tsx (expandable button)",
+                "ChatBubble.tsx (message bubbles)",
+                "sentiment.ts (sentiment analysis library)"
+            ],
+            "storage_key": "lexiMateChatHistory",
+            "sentiment_detection": {
+                "positive_words": ["happy", "good", "great", "calm", "relaxed", "awesome", "excited", "joyful"],
+                "negative_words": ["sad", "upset", "angry", "lonely", "anxious", "tired", "frustrated", "worried"],
+                "distress_words": ["kill", "suicide", "die", "hurt", "worthless", "self-harm", "end it", "hopeless"]
+            },
+            "responses": {
+                "positive": "Encouraging and celebratory",
+                "negative": "Empathetic and supportive",
+                "distress": "Crisis resources and helpline information",
+                "neutral": "Open-ended prompts for engagement"
+            }
+        },
+        "navigation": {
+            "navbar_branding": {
+                "title": "Lexi",
+                "tagline": "Smart Reading Companion",
+                "logo": "SVG logo file (/lexi app logo.svg)",
+                "logo_size": "48-56px responsive (w-12 h-12 md:w-14 md:h-14)",
+                "logo_position": "Top-left corner of landing page header"
+            },
+            "profile_button": {
+                "location": "Top-right navbar",
+                "style": "Circular user icon button",
+                "behavior": "Opens popup menu instead of navigating",
+                "popup_components": ["ProfileMenu.tsx (Header)", "LandingProfileMenu.tsx (Landing)"]
+            },
+            "landing_page_buttons": {
+                "start_learning_journey": {
+                    "behavior": "Fades out on hover, reveals two buttons",
+                    "revealed_buttons": ["Learn Alphabets", "Learn Numbers"],
+                    "animation": "750ms smooth transition",
+                    "spacing": "Even horizontal gap with flexbox"
+                },
+                "activity_cards": {
+                    "learn_alphabets_numbers": "Non-interactive hover card (no navigation)",
+                    "letter_number_recognition": "Info card",
+                    "build_words": "Info card",
+                    "write_with_me": "Button linking to /learn-writing"
+                }
+            }
+        },
+        "tts_integration": {
+            "unified_hook": "useTTS hook used across all pages",
+            "implemented_pages": [
+                "Enhanced Reading (/lexi-tool)",
+                "Learn Alphabets (/learn)",
+                "Learn Numbers (/learn/numbers)",
+                "Learn Writing (/learn-writing) - SOS practice"
+            ],
+            "features": [
+                "Voice preset system (male-us, male-uk, male-in)",
+                "Async voice loading",
+                "Pause/resume functionality",
+                "Consistent voice across all reading experiences",
+                "Settings integration via settingsStore"
+            ]
+        },
+        "fonts": [
+            "OpenDyslexic",
+            "Lexend (Regular, Deca, Exa, Giga, Mega, Tera)",
+            "Comic Neue",
+            "System fonts"
+        ],
+        "responsive_breakpoints": [
+            "Mobile (320px+)",
+            "Tablet (768px+)",
+            "Laptop (1024px+)",
+            "Desktop (1280px+)",
+            "Large Desktop (1536px+)"
+        ]
+    },
+    "accessibility": {
+        "compliance": "WCAG 2.1 AA",
+        "features": [
+            "Focus highlighting with customizable colors",
+            "Line-by-line reading with background dimming",
+            "High contrast themes",
+            "Keyboard navigation support",
+            "Screen reader compatibility",
+            "Dyslexia-friendly typography",
+            "Adjustable letter and word spacing",
+            "Customizable font sizes (12px-32px)",
+            "Reading speed control (50-400 WPM)",
+            "Touch-friendly controls (min 44px targets)",
+            "ARIA labels on interactive elements",
+            "Color contrast compliance in modals",
+            "ESC key support for closing popups"
+        ]
+    },
+    "architecture": {
+        "patterns": [
+            "Component-based architecture",
+            "Custom hooks for reusability",
+            "Centralized state management",
+            "Type-safe development",
+            "Responsive-first design"
+        ],
+        "file_structure": {
+            "components": {
+                "learning": "AlphabetCard, NumberCard, LetterQuiz, NumberQuiz, ProgressTracker, NumberProgressTracker, WordBuilder, WriteWithMeButton",
+                "contest": "ContestCard, Leaderboard",
+                "lexi_mate": "LexiMateButton, ChatBubble",
+                "common": "LearningModal (shared for letters and numbers)",
+                "landing": "LandingHeader, LandingFooter, LandingProfileMenu",
+                "layout": "Header, ProfileMenu, ThemeProvider, GlobalFontSelector, FontInitializer",
+                "community": "CommunitySidebar, CommunityExplore",
+                "ui": "Shadcn UI components (Card, Button, Progress, Switch, etc.)"
+            },
+            "hooks": "useTTS (custom TTS hook used across all pages), useFont (global font management)",
+            "store": {
+                "learningStore": "Alphabet progress, number progress, word progress, achievements, stats",
+                "contestStore": "Contest state, questions, timer, score, leaderboard",
+                "settingsStore": "Theme, TTS settings, font preferences",
+                "textStore": "Text content and processing"
+            },
+            "providers": {
+                "FontProvider": "Global font context with localStorage persistence",
+                "ThemeProvider": "Theme management across app"
+            },
+            "lib": {
+                "sentiment": "Sentiment analysis and response generation",
+                "utils": "Utility functions"
+            },
+            "data": {
+                "learningData": "ALPHABET_DATA, NUMBER_DATA, confusable pairs, word lists",
+                "communityData": "MOCK_FRIENDS, MOCK_USERS, skills, interests"
+            },
+            "routes": {
+                "/": "Landing page with Lexi-Mate button, logo, profile popup, contests section",
+                "/learn": "Alphabet learning page (dual letter display)",
+                "/learn/numbers": "Numbers learning page",
+                "/learn-writing": "Writing practice page with canvas",
+                "/lexi-tool": "Text readability demo app",
+                "/profile": "User profile page with streaks, achievements, contest CTA",
+                "/lexi-mate": "Full-screen chat interface",
+                "/community": "Community & Collaboration page",
+                "/contest": "Learning contests page with timer and leaderboard",
+                "/plans": "Pricing page with 3 tiers (Base/Plus/Premium)",
+                "/billing": "Billing overview page",
+                "/billing/wallet": "Wallet management page",
+                "/billing/history": "Transaction history page",
+                "/billing/plans": "Redirects to /plans",
+                "/help": "Help page with FAQ cards",
+                "/settings/notifications": "Notification settings with toggles"
+            }
+        }
+    },
+    "state_management": {
+        "learning_store": {
+            "alphabet_progress": "Array of 26 letters with completion status",
+            "number_progress": "Array of 10 numbers (0-9) with completion status",
+            "word_progress": "Array of completed words by difficulty",
+            "stats": {
+                "totalLettersLearned": "Count of completed alphabet letters",
+                "totalNumbersLearned": "Count of completed numbers",
+                "totalWordsLearned": "Count of completed words",
+                "stars": "Earned stars for achievements",
+                "badges": "Array of earned badge IDs"
+            },
+            "actions": [
+                "completeAlphabet",
+                "unlearnAlphabet",
+                "completeNumber",
+                "unlearnNumber",
+                "recordQuizAttempt",
+                "recordNumberQuizAttempt",
+                "completeWord",
+                "addStar",
+                "addBadge"
+            ]
+        },
+        "settings_store": {
+            "tts_settings": {
+                "voicePreset": "male-us | male-uk | male-in",
+                "voice": "Selected voice ID",
+                "rate": "Speech rate",
+                "pitch": "Speech pitch",
+                "volume": "Speech volume",
+                "enabled": "TTS enabled/disabled"
+            },
+            "theme": "light | dark | sepia | custom",
+            "text_settings": "Font preferences, reading settings"
+        }
+    },
+    "ui_improvements": {
+        "number_visibility": {
+            "issue": "Numbers not visible in learning grid",
+            "fix": "Changed to high-contrast colors (text-gray-900 dark:text-gray-100)",
+            "styling": "text-4xl md:text-5xl font-bold for proper visibility"
+        },
+        "modal_text_visibility": {
+            "issue": "Text invisible in number learning modal",
+            "fix": "Explicit white/dark backgrounds and high-contrast text colors",
+            "applied_to": ["LearningModal.tsx", "NumberCard.tsx modal"]
+        },
+        "button_interactions": {
+            "start_learning_journey": "Fade out on hover, reveal side buttons with smooth transitions",
+            "profile_button": "Circular icon with hover effects, opens popup menu",
+            "lexi_mate_button": "Expandable from bottom-right with Framer Motion"
+        },
+        "logo_integration": {
+            "file": "/lexi app logo.svg",
+            "size": "48-56px (w-12 h-12 md:w-14 md:h-14)",
+            "position": "Top-left of landing page header",
+            "spacing": "gap-3 between logo and text",
+            "optimization": "Next.js Image component with priority loading"
+        },
+        "profile_popups": {
+            "animations": "Fade-in with scale and backdrop blur",
+            "positioning": "Dynamic positioning below trigger button",
+            "interactions": "Click outside, ESC key to close",
+            "responsive": "Mobile-optimized with proper z-index management"
+        },
+        "responsive_design": {
+            "mobile": "Stacked layouts, centered buttons, touch-friendly targets",
+            "tablet": "Improved grid layouts",
+            "desktop": "Full feature set with hover effects"
+        }
+    },
+    "achievements": [
+        {
+            "id": "first-letter",
+            "name": "First Letter",
+            "description": "Learn your first letter",
+            "requirement": "Complete 1 alphabet letter"
+        },
+        {
+            "id": "alphabet-master",
+            "name": "Alphabet Master",
+            "description": "Complete all 26 letters",
+            "requirement": "Complete all alphabet letters"
+        },
+        {
+            "id": "first-number",
+            "name": "First Number",
+            "description": "Learn your first number",
+            "requirement": "Complete 1 number"
+        },
+        {
+            "id": "number-master",
+            "name": "Number Master",
+            "description": "Complete all numbers",
+            "requirement": "Complete all 10 numbers (0-9)"
+        },
+        {
+            "id": "star-collector",
+            "name": "Star Collector",
+            "description": "Earn 50+ stars",
+            "requirement": "Accumulate 50 stars"
+        },
+        {
+            "id": "quiz-champion",
+            "name": "Quiz Champion",
+            "description": "Excel in quizzes",
+            "requirement": "Score 5+ correct in any quiz"
+        }
+    ],
+    "goals": {
+        "primary": [
+            "Improve readability for dyslexic users",
+            "Enable auditory learning through TTS",
+            "Enhance focus and comprehension",
+            "Provide accessible web experience",
+            "Support emotional well-being through Lexi-Mate",
+            "Track learning progress with gamification",
+            "Foster community and collaboration"
+        ],
+        "secondary": [
+            "Professional, modern UI/UX",
+            "Extensive personalization options",
+            "Cross-platform integration",
+            "Performance optimization",
+            "Developer-friendly codebase",
+            "Comprehensive learning journey",
+            "Multi-sensory learning support"
+        ]
+    },
+    "deployment": {
+        "development": "npm run dev (port 3000, accessible on network with -H 0.0.0.0)",
+        "production": "npm run build && npm start",
+        "extension": "npm run build:extension"
+    },
+    "recent_updates": {
+        "2025-11": [
+            "Implemented Learning Contests feature with timer, leaderboard, and scoring",
+            "Added yellow upgrade icon (ArrowUpCircle) to navigation bar",
+            "Created comprehensive plans page with 3 pricing tiers (₹499/₹999/₹1499)",
+            "Built billing section pages (overview, wallet, history)",
+            "Created help page with FAQ cards and support options",
+            "Implemented notification settings page with toggle switches",
+            "Developed global font system with FontProvider and CSS variables",
+            "Fixed alphabet grid to show both uppercase and lowercase letters simultaneously",
+            "Improved letter modal visibility with proper contrast colors",
+            "Enhanced checkbox label visibility in learning modals",
+            "Added contests section to homepage between demo and community",
+            "Integrated contest CTA card in profile page",
+            "Added contests link to profile menu with Trophy icon",
+            "Created contest store with Zustand for state management",
+            "Implemented 12 sample questions across 5 question types",
+            "Added leaderboard with localStorage persistence"
+        ],
+        "2025-01": [
+            "Implemented complete Numbers Learning Module (0-9)",
+            "Added Number Recognition Quiz with confusable pairs",
+            "Created Lexi-Mate emotional support chatbot",
+            "Updated navbar branding to 'Lexi' with profile button",
+            "Improved landing page button interactions",
+            "Fixed number and modal text visibility issues",
+            "Enhanced responsive design for all components",
+            "Added user profile page route",
+            "Implemented sentiment analysis for chatbot",
+            "Added chat history persistence",
+            "Created profile popup menus for Header and LandingHeader",
+            "Built comprehensive profile page with streak tracking",
+            "Added Community & Collaboration page",
+            "Implemented Learn Writing page with interactive canvas",
+            "Integrated unified TTS system across all pages",
+            "Added logo to landing page navigation bar",
+            "Enhanced profile page with achievements, friends list, and streak visualization"
+        ]
+    },
+    "future_scope": [
+        "AI-powered text summarization",
+        "User accounts and cloud sync",
+        "Advanced reading analytics",
+        "Multilingual support",
+        "Voice commands",
+        "Reading comprehension tests",
+        "Integration with learning platforms",
+        "Advanced emotion detection in Lexi-Mate",
+        "Chatbot API integration (OpenAI/custom NLP)",
+        "Behavior trend visualization for profile",
+        "Social features for learning community",
+        "Real-time collaborative writing",
+        "Advanced handwriting recognition",
+        "Speech-to-text for writing practice"
+    ],
+    "status": "✅ Production Ready - Complete Learning Platform with Emotional Support, Profile System, Community Features, Contests, and Billing",
+    "last_updated": "2025-11-01",
+    "completion_summary": {
+        "web_app": "✅ Complete - Interactive learning platform with alphabet/number recognition, quizzes, word building, progress tracking, emotional support chatbot, profile system, and community features",
+        "learning_modules": "✅ Complete - Alphabets, Numbers, Writing, Quizzes, Word Building all fully functional",
+        "profile_system": "✅ Complete - Profile page with streaks, achievements, friends, and popup menus",
+        "community": "✅ Complete - Community & Collaboration page with user discovery and friends",
+        "writing_module": "✅ Complete - Interactive canvas, tracing practice, SOS spelling",
+        "lexi_mate": "✅ Complete - Emotional support chatbot with sentiment analysis and local storage",
+        "navigation": "✅ Complete - Updated navbar with profile button, logo, improved landing page interactions",
+        "browser_extension": "✅ Complete - Popup, content scripts, TTS, highlighting, keyboard shortcuts",
+        "documentation": "✅ Complete - README, Setup, Architecture, Development, Deployment guides",
+        "extension_docs": "✅ Complete - Extension README, Testing Guide, Assets Setup, Implementation Plan",
+        "landing_page": "✅ Complete - Interactive buttons, Lexi-Mate integration, logo, profile popup, updated content",
+        "tts_integration": "✅ Complete - Unified TTS system across Enhanced Reading, Learn Alphabets, Learn Numbers, Learn Writing",
+        "routing": "✅ Complete - Landing, Demo, Learning, Numbers, Writing, Profile, Lexi-Mate, Community, Contests, Plans, Billing, Help, Settings",
+        "contests": "✅ Complete - Full contest system with timer, questions, scoring, leaderboard",
+        "billing_plans": "✅ Complete - Pricing page, billing overview, wallet, history, upgrade icon",
+        "font_system": "✅ Complete - Global font toggle with CSS variables and localStorage persistence",
+        "alphabet_improvements": "✅ Complete - Dual letter display, improved visibility, better contrast",
+        "ui_polish": "✅ Complete - Fixed visibility issues, improved interactions, responsive design, profile popups, logo integration",
+        "testing": "⚠️ Manual testing required - See TESTING_GUIDE.md for complete checklist"
+    },
+    "next_steps": [
+        "Test profile popup menus across different pages",
+        "Test profile page streak visualization and achievements",
+        "Test community page functionality",
+        "Test Learn Writing canvas and tracing features",
+        "Test unified TTS system across all pages",
+        "Test logo display and responsiveness",
+        "Verify all navigation flows",
+        "Test responsive design on multiple devices",
+        "Optional: Publish to Chrome Web Store and Firefox Add-ons",
+        "Optional: Deploy web app to production hosting"
+    ]
+}

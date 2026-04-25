@@ -260,7 +260,7 @@ cd lexi-app/extension
 
 ## 📚 Related Resources
 
-- **Web Application**: Full-featured reading companion at http://localhost:3000/lexi-tool
+- **Web Application**: Full-featured reading companion at http://localhost:3000/reader
 - **Documentation**: See project docs in `/docs` folder
 - **Issue Tracker**: Report bugs on GitHub
 - **Support**: Check TESTING_GUIDE.md for common issues
@@ -302,4 +302,3 @@ This project is licensed under the MIT License - see the [LICENSE](../LICENSE) f
 **Status**: Production Ready ✅
 
 Made with ❤️ for accessible web reading
-

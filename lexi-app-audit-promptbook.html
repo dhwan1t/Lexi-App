@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lexi App — Feature Audit Promptbook</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; color: #1a1a1a; background: #f5f4f0; min-height: 100vh; }
+.page { max-width: 960px; margin: 0 auto; padding: 32px 24px; }
+
+h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+h3 { font-size: 14px; font-weight: 600; }
+
+.subtitle { font-size: 13px; color: #666; margin-bottom: 24px; }
+
+.top-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; border-bottom: 1px solid #e0ddd5; padding-bottom: 16px; }
+.nav-btn { padding: 6px 16px; border: 1px solid #d0cdc5; border-radius: 6px; background: #fff; color: #555; cursor: pointer; font-size: 13px; font-family: inherit; transition: all .15s; }
+.nav-btn.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; font-weight: 500; }
+.nav-btn:hover:not(.active) { background: #f0ede8; color: #1a1a1a; }
+
+.section { display: none; }
+.section.active { display: block; }
+
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 20px; }
+.metric { background: #fff; border: 1px solid #e0ddd5; border-radius: 8px; padding: 16px; }
+.metric-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+.metric-value { font-size: 28px; font-weight: 600; }
+.metric-value.ok { color: #1D9E75; }
+.metric-value.warn { color: #BA7517; }
+.metric-value.danger { color: #E24B4A; }
+
+.score-wrap { display: flex; align-items: center; gap: 20px; background: #fff; border: 1px solid #e0ddd5; border-radius: 10px; padding: 20px; margin-bottom: 20px; flex-wrap: wrap; }
+.ring-labels { flex: 1; min-width: 160px; }
+.ring-label-item { font-size: 12px; color: #555; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.ring-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.module-bars { flex: 1; min-width: 180px; }
+.bar-row { margin-bottom: 8px; }
+.bar-label { display: flex; justify-content: space-between; font-size: 11px; color: #666; margin-bottom: 3px; }
+.bar-track { height: 6px; background: #e8e5df; border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; }
+
+.module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 20px; }
+.mod-card { background: #fff; border: 1px solid #e0ddd5; border-radius: 8px; padding: 14px 16px; border-left-width: 4px; }
+.mod-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.mod-sub { font-size: 12px; color: #888; margin-bottom: 8px; }
+
+.section-label { font-size: 11px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: .07em; margin: 24px 0 10px; }
+
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.filter-btn { padding: 4px 12px; border: 1px solid #d0cdc5; border-radius: 5px; background: #fff; color: #666; cursor: pointer; font-size: 12px; font-family: inherit; }
+.filter-btn.on { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid #e0ddd5; }
+thead th { text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 600; color: #888; background: #faf9f6; border-bottom: 1px solid #e0ddd5; text-transform: uppercase; letter-spacing: .05em; }
+tbody td { padding: 10px 12px; border-bottom: 1px solid #f0ede8; vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: #faf9f6; }
+
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.badge-ok { background: #EAF3DE; color: #3B6D11; }
+.badge-partial { background: #FEF3C7; color: #92400E; }
+.badge-stub { background: #FDE8F0; color: #9D174D; }
+.badge-gap { background: #FEE2E2; color: #991B1B; }
+
+.gap-card { background: #fff; border: 1px solid #e0ddd5; border-radius: 8px; padding: 16px 18px; margin-bottom: 12px; }
+.gap-card.high { border-left: 4px solid #E24B4A; }
+.gap-card.med { border-left: 4px solid #EF9F27; }
+.gap-card.low { border-left: 4px solid #639922; }
+.gap-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.gap-body { font-size: 13px; color: #555; line-height: 1.65; margin-bottom: 8px; }
+.gap-file { font-size: 11px; color: #999; font-family: 'SF Mono', 'Consolas', monospace; background: #f5f4f0; padding: 4px 8px; border-radius: 4px; display: inline-block; }
+
+.prompt-card { background: #fff; border: 1px solid #e0ddd5; border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+.prompt-id { font-size: 10px; font-weight: 700; color: #aaa; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+.prompt-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.prompt-box { background: #f5f4f0; border: 1px solid #e0ddd5; border-radius: 6px; padding: 14px 16px; font-size: 12px; color: #444; line-height: 1.75; white-space: pre-wrap; font-family: 'SF Mono', 'Consolas', monospace; }
+.copy-btn { margin-top: 10px; padding: 5px 14px; border: 1px solid #d0cdc5; border-radius: 5px; background: #fff; color: #555; cursor: pointer; font-size: 12px; font-family: inherit; transition: all .15s; }
+.copy-btn:hover { background: #f0ede8; }
+.copy-btn.copied { background: #EAF3DE; color: #3B6D11; border-color: #b4d888; }
+
+.roadmap-item { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid #f0ede8; }
+.roadmap-item:last-child { border-bottom: none; }
+.roadmap-num { font-size: 12px; font-weight: 700; color: #bbb; min-width: 26px; padding-top: 2px; }
+.roadmap-content { flex: 1; }
+.roadmap-name { font-size: 13px; font-weight: 600; margin-bottom: 3px; display: flex; align-items: center; gap: 8px; }
+.roadmap-desc { font-size: 12px; color: #666; line-height: 1.6; }
+.effort-badge { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 4px; }
+
+.intro-text { font-size: 13px; color: #666; margin-bottom: 20px; line-height: 1.6; }
+.roadmap-wrap { background: #fff; border: 1px solid #e0ddd5; border-radius: 10px; padding: 0 18px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Lexi App — Feature Audit Promptbook</h1>
+  <p class="subtitle">React/TypeScript · Next.js 14 · v5.0.0 · Audited across 8 feature modules</p>
+
+  <nav class="top-nav">
+    <button class="nav-btn active" onclick="showSection('overview', this)">Overview</button>
+    <button class="nav-btn" onclick="showSection('features', this)">Feature Table</button>
+    <button class="nav-btn" onclick="showSection('gaps', this)">Gaps Found</button>
+    <button class="nav-btn" onclick="showSection('prompts', this)">Promptbook</button>
+    <button class="nav-btn" onclick="showSection('roadmap', this)">Fix Roadmap</button>
+  </nav>
+
+  <!-- OVERVIEW -->
+  <div id="sec-overview" class="section active">
+    <div class="summary-grid">
+      <div class="metric"><div class="metric-label">Total Features</div><div class="metric-value">54</div></div>
+      <div class="metric"><div class="metric-label">Implemented</div><div class="metric-value ok">38</div></div>
+      <div class="metric"><div class="metric-label">Partial / Stub</div><div class="metric-value warn">10</div></div>
+      <div class="metric"><div class="metric-label">Missing / Gap</div><div class="metric-value danger">5</div></div>
+      <div class="metric"><div class="metric-label">Health Score</div><div class="metric-value warn">72%</div></div>
+    </div>
+
+    <div class="score-wrap">
+      <svg width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Donut chart showing 72% implemented">
+        <circle cx="48" cy="48" r="38" fill="none" stroke="#e8e5df" stroke-width="11"/>
+        <circle cx="48" cy="48" r="38" fill="none" stroke="#1D9E75" stroke-width="11" stroke-dasharray="172 67" stroke-dashoffset="59.7" stroke-linecap="round"/>
+        <circle cx="48" cy="48" r="38" fill="none" stroke="#EF9F27" stroke-width="11" stroke-dasharray="50 189" stroke-dashoffset="-112.3" stroke-linecap="round"/>
+        <circle cx="48" cy="48" r="38" fill="none" stroke="#E24B4A" stroke-width="11" stroke-dasharray="17 222" stroke-dashoffset="-162.3" stroke-linecap="round"/>
+        <text x="48" y="53" text-anchor="middle" font-size="15" font-weight="600" fill="#1a1a1a" font-family="-apple-system, sans-serif">72%</text>
+      </svg>
+      <div class="ring-labels">
+        <div class="ring-label-item"><span class="ring-dot" style="background:#1D9E75"></span>38 implemented (72%)</div>
+        <div class="ring-label-item"><span class="ring-dot" style="background:#EF9F27"></span>10 partial / stub (19%)</div>
+        <div class="ring-label-item"><span class="ring-dot" style="background:#E24B4A"></span>5 missing gaps (9%)</div>
+      </div>
+      <div class="module-bars" id="module-bars"></div>
+    </div>
+
+    <div class="section-label">Module breakdown</div>
+    <div class="module-grid" id="module-cards"></div>
+  </div>
+
+  <!-- FEATURE TABLE -->
+  <div id="sec-features" class="section">
+    <div class="filter-row" id="filter-row"></div>
+    <table>
+      <thead><tr><th>#</th><th>Feature</th><th>Module</th><th>Status</th><th>Notes</th></tr></thead>
+      <tbody id="feature-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- GAPS -->
+  <div id="sec-gaps" class="section">
+    <div class="section-label">Critical gaps — immediate action needed</div>
+    <div id="gaps-high"></div>
+    <div class="section-label">Partial implementations — needs completion</div>
+    <div id="gaps-med"></div>
+    <div class="section-label">Minor stubs / polish issues</div>
+    <div id="gaps-low"></div>
+  </div>
+
+  <!-- PROMPTS -->
+  <div id="sec-prompts" class="section">
+    <p class="intro-text">Copy these prompts and run them against your codebase in a code-aware session to audit each gap in depth.</p>
+    <div id="prompt-list"></div>
+  </div>
+
+  <!-- ROADMAP -->
+  <div id="sec-roadmap" class="section">
+    <div class="gap-card" style="border-left: none; background: #faf9f6; margin-bottom: 20px;">
+      <div class="gap-title">Recommended fix sequence</div>
+      <div class="gap-body" style="margin-bottom:0;">Prioritised by user impact × implementation effort. Address in order for maximum ROI. XS = &lt;1hr, S = half day, M = 1-2 days, L = 3+ days.</div>
+    </div>
+    <div class="roadmap-wrap" id="roadmap-list"></div>
+  </div>
+</div>
+
+<script>
+const modules = [
+  { id:'tts', name:'TTS / Audio', total:7, ok:5, partial:2, gap:0 },
+  { id:'learn', name:'Learning Modules', total:12, ok:10, partial:1, gap:1 },
+  { id:'writing', name:'Writing Practice', total:6, ok:5, partial:1, gap:0 },
+  { id:'reading', name:'Enhanced Reading', total:6, ok:5, partial:1, gap:0 },
+  { id:'chatbot', name:'Lexi-Mate Chatbot', total:5, ok:3, partial:1, gap:1 },
+  { id:'profile', name:'Profile / Gamification', total:7, ok:5, partial:0, gap:2 },
+  { id:'community', name:'Community', total:6, ok:3, partial:3, gap:0 },
+  { id:'extension', name:'Browser Extension', total:4, ok:2, partial:1, gap:1 },
+];
+
+const features = [
+  {id:1,name:'Web Speech API TTS',mod:'tts',status:'ok',note:'useTTS hook, voice preset system, pause/resume all working.'},
+  {id:2,name:'Google Cloud TTS endpoint',mod:'tts',status:'stub',note:'Route exists at /api/tts/google but returns HTTP 501. Placeholder only — no real audio.'},
+  {id:3,name:'TTS voice accent selection',mod:'tts',status:'ok',note:'US/UK/IN male hints implemented in getVoiceForPreset().'},
+  {id:4,name:'TTS pitch/rate/volume controls',mod:'tts',status:'ok',note:'Sliders in ControlPanel connected to settingsStore.'},
+  {id:5,name:'TTS across all pages',mod:'tts',status:'ok',note:'useTTS hook reused across lexi-tool, learn, numbers, learn-writing.'},
+  {id:6,name:'TTS provider toggle (Web/Google)',mod:'tts',status:'partial',note:'currentProvider state exists in hook but no UI to switch; Google always disabled.'},
+  {id:7,name:'Async voice loading',mod:'tts',status:'ok',note:'Properly handles getVoices() async loading.'},
+  {id:8,name:'Alphabet grid (A-Z)',mod:'learn',status:'ok',note:'26 clickable cards with hover, green on completion.'},
+  {id:9,name:'Letter learning modal',mod:'learn',status:'ok',note:'Popup with upper/lower case, example word, checkbox.'},
+  {id:10,name:'Learn/Unlearn toggle',mod:'learn',status:'ok',note:'completeAlphabet / unlearnAlphabet in learningStore.'},
+  {id:11,name:'Letter quiz (confusables)',mod:'learn',status:'ok',note:'b/d, p/q etc. pairs in LetterQuiz component.'},
+  {id:12,name:'Number grid (0-9)',mod:'learn',status:'ok',note:'NumberProgressTracker + NumberCard, modal same pattern as alphabet.'},
+  {id:13,name:'Number quiz (confusables)',mod:'learn',status:'ok',note:'1/l, 0/O, 8/B pairs in NumberQuiz component.'},
+  {id:14,name:'Word builder game',mod:'learn',status:'ok',note:'Locked behind canAccessWords() — requires all 26 letters first.'},
+  {id:15,name:'Difficulty progression (3–6 letter words)',mod:'learn',status:'ok',note:'wordProgress tracks difficulty levels.'},
+  {id:16,name:'Achievement badges system',mod:'learn',status:'ok',note:'addBadge() in store, 6 badge types defined in README.'},
+  {id:17,name:'Stars earned mechanic',mod:'learn',status:'ok',note:'addStar() in store, UI shows star count.'},
+  {id:18,name:'Streak tracking integration in learn',mod:'learn',status:'partial',note:'currentStreak exists in LearningStats but is never incremented on learning actions; streak logic only exists as random mock data in profile page.'},
+  {id:19,name:'Font selector in learning modules',mod:'learn',status:'gap',note:'README claims font selector exists on alphabet grid, but ProgressTracker has no font selector UI. Only writing module has one.'},
+  {id:20,name:'HTML5 canvas drawing',mod:'writing',status:'ok',note:'Mouse + touch support, clear/save in learn-writing/page.tsx.'},
+  {id:21,name:'Tracing practice (dotted outlines)',mod:'writing',status:'ok',note:'Dotted word outlines rendered on canvas for trace-over.'},
+  {id:22,name:'SOS spelling practice',mod:'writing',status:'ok',note:'Letter-by-letter TTS highlight loop implemented.'},
+  {id:23,name:'Canvas localStorage persistence',mod:'writing',status:'ok',note:'Save/load drawing using localStorage key per word.'},
+  {id:24,name:'Font selector for writing module',mod:'writing',status:'ok',note:'Dropdown with Lexend variants + OpenDyslexic + Comic Neue.'},
+  {id:25,name:'Morphology tab content',mod:'writing',status:'partial',note:'Tab UI exists but Morphology tab has no substantive content — renders a placeholder card.'},
+  {id:26,name:'Text paste input',mod:'reading',status:'ok',note:'TextInput component, textarea, instant store update.'},
+  {id:27,name:'PDF upload + extraction',mod:'reading',status:'ok',note:'/api/extract-pdf route using pdf-parse.'},
+  {id:28,name:'DOCX upload (mammoth.js)',mod:'reading',status:'ok',note:'mammoth.js in package.json; TextInput handles file types.'},
+  {id:29,name:'Word-by-word focus highlight',mod:'reading',status:'ok',note:'highlightMode: word in settingsStore, TextDisplay implements.'},
+  {id:30,name:'Line-by-line highlight mode',mod:'reading',status:'ok',note:'highlightMode: line also supported.'},
+  {id:31,name:'Auto-scroll while reading',mod:'reading',status:'partial',note:'autoScroll setting exists in store, but TextDisplay does not implement scroll-to-highlight behavior. Setting is stored but unused.'},
+  {id:32,name:'Lexi-Mate chatbot UI',mod:'chatbot',status:'ok',note:'Full page at /lexi-mate with message list, input, send.'},
+  {id:33,name:'Keyword sentiment analysis',mod:'chatbot',status:'ok',note:'analyzeSentiment() checks keyword lists for positive/negative/distress.'},
+  {id:34,name:'Context-aware bot responses',mod:'chatbot',status:'ok',note:'generateBotResponse() returns 4 response variants by mood.'},
+  {id:35,name:'Crisis detection + resources',mod:'chatbot',status:'partial',note:'Distress words trigger a resource message, but no actual helpline numbers or links are provided — just generic "call helpline" text.'},
+  {id:36,name:'Chat history localStorage',mod:'chatbot',status:'ok',note:'STORAGE_KEY, load on mount, save on change.'},
+  {id:37,name:'Multi-turn conversation memory',mod:'chatbot',status:'gap',note:'Bot only receives the single last message. Each reply is stateless; contradicts "context-aware responses" claim.'},
+  {id:38,name:'Profile page layout',mod:'profile',status:'ok',note:'Sidebar + main content, streak grids, achievements.'},
+  {id:39,name:'Streak grid visualization',mod:'profile',status:'ok',note:'31-day 7x5 grid, green/red/gray color coding, hover tooltips.'},
+  {id:40,name:'Streak calculation from real data',mod:'profile',status:'gap',note:'Streak data is fully random (Math.random()) on every render. Not tied to actual learning actions. Regenerates on every page visit.'},
+  {id:41,name:'Friends list display',mod:'profile',status:'ok',note:'MOCK_FRIENDS from communityData.ts, avatars + online status.'},
+  {id:42,name:'Real user authentication',mod:'profile',status:'gap',note:'All user data is hardcoded mock (USER_DATA object). No auth, no real accounts. Profile shows static "tin-toster".'},
+  {id:43,name:'Profile avatar (dicebear)',mod:'profile',status:'ok',note:'https://api.dicebear.com/7.x/avataaars/svg seed-based avatar.'},
+  {id:44,name:'Gold rank border for rank >=5',mod:'profile',status:'ok',note:'Conditional ring style in profile sidebar.'},
+  {id:45,name:'Community sidebar (friends list)',mod:'community',status:'ok',note:'CommunitySidebar with search, chat previews, online status.'},
+  {id:46,name:'Community explore (user discovery)',mod:'community',status:'ok',note:'CommunityExplore with user cards, rank, skills, connect.'},
+  {id:47,name:'User search functionality',mod:'community',status:'ok',note:'Search input with useState filter in CommunitySidebar.'},
+  {id:48,name:'Real friend connections',mod:'community',status:'partial',note:'"Connect" button exists but clicking it has no effect — no state update, no persistence, no feedback.'},
+  {id:49,name:'Real-time chat / messaging',mod:'community',status:'partial',note:'Chat preview UI exists in sidebar but clicking opens nothing. No message routing or real-time layer.'},
+  {id:50,name:'Skill/interest filters',mod:'community',status:'partial',note:'Filter chips shown in UI but may not be fully wired to filter communityData entries.'},
+  {id:51,name:'Extension manifest + popup',mod:'extension',status:'ok',note:'Manifest V3, popup.html/js/css, background.js service worker.'},
+  {id:52,name:'Content script font injection',mod:'extension',status:'ok',note:'content.js + content-enhanced.js with font injection logic.'},
+  {id:53,name:'Extension TTS (read-aloud)',mod:'extension',status:'partial',note:'extension/lib/tts.js exists but popup.js does not wire up a TTS trigger button.'},
+  {id:54,name:'Persistent settings sync across tabs',mod:'extension',status:'gap',note:'manifest.json does not request "storage" permission. chrome.storage.sync calls will silently fail.'},
+];
+
+const gaps = [
+  {priority:'high',title:'Streak tracking is random mock data',detail:'profile/page.tsx generates streak data using Math.random() on every render. This means the streak grid re-rolls every page visit and is not connected to any actual user learning activity. The learningStore has currentStreak but it is never incremented. Fix: compute streak from lastPracticed dates stored in alphabetProgress/numberProgress.',file:'src/app/profile/page.tsx, src/store/learningStore.ts'},
+  {priority:'high',title:'Extension missing "storage" permission',detail:'chrome.storage.sync is used in popup.js and background.js for persisting user settings, but "storage" is absent from manifest.json permissions array. This causes all storage calls to fail silently in Chrome. Fix: add "storage" to the permissions array in extension/manifest.json.',file:'extension/manifest.json'},
+  {priority:'high',title:'Chatbot is stateless — no conversation context',detail:'generateBotResponse(message) only receives the single latest message. Previous messages in the conversation are not passed, so the bot cannot maintain context between turns. The README claims "context-aware responses" but this is only per-message sentiment detection, not multi-turn context. Fix: pass the last N messages to the response generator as conversation history.',file:'src/lib/sentiment.ts, src/app/lexi-mate/page.tsx'},
+  {priority:'med',title:'Font selector missing on alphabet/number grids',detail:'The README, PRD and usage guide all describe a font selector dropdown on the alphabet grid and number grid pages. However, ProgressTracker and NumberProgressTracker components do not render any font selector. Only the writing module has one. This is a documented feature that is not implemented.',file:'src/components/learning/ProgressTracker.tsx, src/components/learning/NumberProgressTracker.tsx'},
+  {priority:'med',title:'Auto-scroll setting stored but not implemented',detail:'The settingsStore has autoScroll: true in reading settings and ControlPanel renders a toggle for it. However TextDisplay.tsx does not implement any scroll-to-highlight logic when TTS is playing. The setting is wired to the store but has no effect.',file:'src/components/text/TextDisplay.tsx, src/store/settingsStore.ts'},
+  {priority:'med',title:'Google TTS endpoint is a non-functional stub',detail:'src/app/api/tts/google/route.ts always returns HTTP 501. The code is commented-out template. The useTTS hook hard-codes isGoogleTTSAvailable to false. Fix: either implement it with a real Google Cloud TTS API key, or remove the dead code and any UI that references provider switching.',file:'src/app/api/tts/google/route.ts, src/hooks/useTTS.ts'},
+  {priority:'med',title:'Community "Connect" button has no action',detail:'CommunityExplore renders a "Connect" button on each user card, but the onClick handler either does nothing or only toggles local UI state without persisting. Fix: add a Set<string> of connectedUserIds to a communityStore (Zustand), toggle on Connect click, persist to localStorage.',file:'src/components/community/CommunityExplore.tsx'},
+  {priority:'med',title:'Crisis resources are vague — no real helplines',detail:'The Lexi-Mate chatbot detects distress keywords and responds with "call your local helpline" but provides no actual phone numbers, links, or region-specific resources. Given the target audience, this is a significant care gap. Fix: add iCall (9152987821), Vandrevala Foundation (1860-2662-345) for India; Samaritans (116 123) for UK.',file:'src/lib/sentiment.ts'},
+  {priority:'low',title:'Morphology tab in writing module has no content',detail:'The learn-writing page has three tabs: Morphology, Kinesthetic, SOS. Kinesthetic and SOS both have working activities. The Morphology tab renders a placeholder card with no educational content, no exercises, and no interaction.',file:'src/app/learn-writing/page.tsx'},
+  {priority:'low',title:'Community chat opens nothing',detail:'CommunitySidebar shows chat preview items. Clicking on a friend\'s chat preview does not navigate or open any message view. There is no /messages route or chat UI anywhere in the app.',file:'src/components/community/CommunitySidebar.tsx'},
+  {priority:'low',title:'Skill/interest filters may not filter real data',detail:'The filter chip UI exists in CommunityExplore but communityData.ts may not have enough entries with varied skills/interests for the filter to be meaningfully testable. Verify that each filter value produces a filtered subset.',file:'src/components/community/CommunityExplore.tsx, src/data/communityData.ts'},
+];
+
+const prompts = [
+  {id:'P01',title:'Audit streak tracking implementation',text:`You are auditing the Lexi App, a Next.js 14 / TypeScript dyslexia learning platform.
+
+Task: Audit the streak tracking system across the entire codebase.
+
+1. Read src/app/profile/page.tsx — specifically the generateStreakData() function. Document exactly how streak data is generated.
+2. Read src/store/learningStore.ts — find currentStreak in LearningStats and every place it is read or written.
+3. Read src/components/learning/AlphabetCard.tsx, ProgressTracker.tsx — do any learning actions update the streak?
+4. Find any other files that reference "streak" or "currentStreak".
+
+Produce a gap report:
+- Is streak data based on real learning activity or random/mock?
+- Is currentStreak ever incremented on a real event?
+- Does the 31-day grid persist across page reloads?
+- Provide a concrete fix: how to compute streak from lastPracticed dates in alphabetProgress.`},
+  {id:'P02',title:'Audit browser extension manifest permissions',text:`You are auditing the Lexi browser extension (Manifest V3 Chrome extension).
+
+Task: Audit the extension's permissions and storage calls.
+
+1. Read extension/manifest.json — list all declared permissions.
+2. Read extension/popup.js — find every call to chrome.storage, chrome.tabs, chrome.scripting, or any other chrome.* API.
+3. Read extension/background.js — same search.
+4. Read extension/content.js and content-enhanced.js — same search.
+
+Cross-check: For each chrome.* API used, verify the required permission is declared in manifest.json.
+
+Produce a gap report:
+- List every undeclared permission being called.
+- Explain what will fail silently without each permission.
+- Provide the corrected permissions array for manifest.json.`},
+  {id:'P03',title:'Audit Lexi-Mate chatbot context & crisis resources',text:`You are auditing the Lexi-Mate chatbot feature of the Lexi App.
+
+Task: Audit conversation context and crisis resource quality.
+
+1. Read src/lib/sentiment.ts — document generateBotResponse() signature and how conversation history is (or isn't) used.
+2. Read src/app/lexi-mate/page.tsx — trace exactly what data is passed to generateBotResponse() on each send.
+3. Count how many distinct bot response templates exist. Are they truly context-aware across multiple turns?
+4. Find the crisis/distress response — list every resource URL, phone number, or link it provides.
+
+Produce a gap report:
+- Is the bot stateless (single message) or stateful (conversation history)?
+- Are crisis resources specific and actionable (real phone numbers)?
+- Recommend: (a) how to pass last-N messages for context, (b) a list of India-appropriate crisis helplines to add.`},
+  {id:'P04',title:'Audit font selector presence in learning modules',text:`You are auditing the learning module UI of the Lexi App.
+
+Task: Verify font selector presence across learning components.
+
+1. Read src/components/learning/ProgressTracker.tsx — does it render a font selector dropdown?
+2. Read src/components/learning/NumberProgressTracker.tsx — does it render a font selector dropdown?
+3. Read src/app/learn-writing/page.tsx — does it render a font selector dropdown? (This is the known-working reference.)
+4. Read src/app/learn/page.tsx and src/app/learn/numbers/page.tsx — any font selector here?
+5. Check the README Feature list items 7 and the PRD rows 7, 14 — what do they claim?
+
+Produce a gap report:
+- Which learning modules have a functional font selector?
+- Which are missing it despite documentation claiming it exists?
+- Provide the code patch to add a font selector to ProgressTracker.tsx matching the writing module pattern.`},
+  {id:'P05',title:'Audit auto-scroll implementation in TextDisplay',text:`You are auditing the enhanced reading feature of the Lexi App.
+
+Task: Verify auto-scroll is implemented in the reading view.
+
+1. Read src/store/settingsStore.ts — find autoScroll in the reading settings.
+2. Read src/components/controls/ControlPanel.tsx — find the auto-scroll toggle and what it does.
+3. Read src/components/text/TextDisplay.tsx in full — search for: scrollIntoView, scrollTop, autoScroll, useEffect that depends on currentWordIndex or currentHighlight.
+4. Read src/hooks/useTTS.ts — does the TTS hook expose a current word index or callback?
+
+Produce a gap report:
+- Is autoScroll: true used anywhere in TextDisplay?
+- When TTS advances to the next word, does the view scroll to keep it visible?
+- Provide a concrete implementation: a useEffect in TextDisplay that calls scrollIntoView on the highlighted word element when autoScroll is enabled.`},
+  {id:'P06',title:'Audit community connect and chat interactions',text:`You are auditing the community feature of the Lexi App.
+
+Task: Verify that interactive elements in the community have functional handlers.
+
+1. Read src/components/community/CommunityExplore.tsx — find every button onClick. What does "Connect" do? Is any state updated or persisted?
+2. Read src/components/community/CommunitySidebar.tsx — find every onClick on friend list items. Do clicks open a chat view, navigate, or do nothing?
+3. Read src/data/communityData.ts — list the data structure. Do community users have enough varied skills/interests to make filters useful?
+4. Check the router — is there any /messages or /chat route in src/app/?
+
+Produce a gap report:
+- Does "Connect" update any persistent state?
+- Does clicking a chat preview open any view?
+- How many distinct skill/interest values are in communityData.ts?
+- Minimum viable fix for each: what one-file change makes each interaction feel real?`},
+  {id:'P07',title:'Full feature completeness sweep',text:`You are doing a comprehensive feature completeness audit of the Lexi App (Next.js 14 / TypeScript).
+
+Task: Cross-reference every feature in the README Feature list against the actual source code.
+
+For each of these areas, read the relevant source files and determine: Implemented, Partial, or Missing.
+
+Areas to check:
+1. Focus highlighting (word + line modes) — src/components/text/TextDisplay.tsx
+2. Keyboard navigation and ARIA labels — spot-check AlphabetCard.tsx, ControlPanel.tsx, lexi-mate/page.tsx
+3. Theme system (light/dark/sepia/custom) — src/store/settingsStore.ts + globals.css
+4. Export/import settings — settingsStore.exportSettings / importSettings — is there a UI for this?
+5. Word spacing and letter spacing controls — ControlPanel.tsx Text tab
+6. Progress reset — learningStore.resetProgress() — is there a UI for this?
+7. Stats dashboard (Letters Learned, Words Mastered, Stars) — ProgressTracker.tsx
+
+For each item: cite the file + line range that implements it (or note it's absent). Produce a final table.`},
+];
+
+const roadmap = [
+  {num:'01',name:'Fix extension manifest permissions',desc:'Add "storage" to manifest.json. 5-minute fix, prevents all persistent settings from silently failing in Chrome.',effort:'XS',ec:'#3B6D11',eb:'#EAF3DE'},
+  {num:'02',name:'Wire real streak tracking',desc:'Replace Math.random() in generateStreakData() with actual computation from lastPracticed dates in learningStore. Increment currentStreak on letter/number completion actions.',effort:'S',ec:'#1D9E75',eb:'#d4f0e4'},
+  {num:'03',name:'Add crisis helpline numbers to Lexi-Mate',desc:'Replace vague "call your local helpline" with real India-specific resources: iCall (9152987821), Vandrevala (1860-2662-345). Conditional on locale if possible.',effort:'XS',ec:'#3B6D11',eb:'#EAF3DE'},
+  {num:'04',name:'Make chatbot context-aware (last 3 turns)',desc:'Pass the last 3 messages (not just the current one) to generateBotResponse(). Update sentiment logic to consider conversation arc, not just latest message.',effort:'S',ec:'#1D9E75',eb:'#d4f0e4'},
+  {num:'05',name:'Add font selector to alphabet + number grids',desc:'Port the font selector dropdown from learn-writing/page.tsx into ProgressTracker and NumberProgressTracker. Apply selectedFont as a Tailwind class to the card grid.',effort:'S',ec:'#1D9E75',eb:'#d4f0e4'},
+  {num:'06',name:'Implement auto-scroll in TextDisplay',desc:'Add a useEffect that calls highlightedWordRef.current.scrollIntoView({behavior: "smooth", block: "center"}) when currentWordIndex changes and autoScroll is enabled.',effort:'S',ec:'#1D9E75',eb:'#d4f0e4'},
+  {num:'07',name:'Implement Connect button persistence',desc:'Add a Set of connectedUserIds to a communityStore (Zustand). Toggle on Connect click. Persist to localStorage. Show "Connected" state on cards.',effort:'M',ec:'#854F0B',eb:'#FEF3C7'},
+  {num:'08',name:'Remove or implement Google TTS endpoint',desc:'Either add a real Google Cloud TTS API key + implementation, or remove the dead /api/tts/google route and any UI that references provider switching.',effort:'M',ec:'#854F0B',eb:'#FEF3C7'},
+  {num:'09',name:'Build Morphology tab content',desc:'Add word morphology exercises (prefixes, suffixes, root words) to the Morphology tab in learn-writing. Even 3–4 static exercises would complete the tab.',effort:'M',ec:'#854F0B',eb:'#FEF3C7'},
+  {num:'10',name:'Add basic message view to community chat',desc:'Create a /messages/[userId] route or a drawer. Even a static thread UI would make the chat preview clicks functional and not dead-end the user.',effort:'L',ec:'#991B1B',eb:'#FEE2E2'},
+];
+
+function scoreColor(pct) {
+  if (pct >= 80) return '#1D9E75';
+  if (pct >= 60) return '#EF9F27';
+  return '#E24B4A';
+}
+
+function renderModuleBars() {
+  const el = document.getElementById('module-bars');
+  el.innerHTML = '<div style="font-size:11px;color:#888;margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;">Score by module</div>' +
+    modules.slice(0,5).map(m => {
+      const pct = Math.round((m.ok/m.total)*100);
+      return `<div class="bar-row">
+        <div class="bar-label"><span>${m.name}</span><span>${pct}%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${scoreColor(pct)};"></div></div>
+      </div>`;
+    }).join('');
+}
+
+function renderModuleCards() {
+  const el = document.getElementById('module-cards');
+  el.innerHTML = modules.map(m => {
+    const pct = Math.round((m.ok/m.total)*100);
+    const col = scoreColor(pct);
+    return `<div class="mod-card" style="border-left-color:${col};">
+      <div class="mod-title">${m.name}</div>
+      <div class="mod-sub">${m.ok}/${m.total} features &middot; ${m.gap} gaps</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col};"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function statusBadge(s) {
+  const map = {ok:'badge-ok',partial:'badge-partial',stub:'badge-stub',gap:'badge-gap'};
+  const label = {ok:'Implemented',partial:'Partial',stub:'Stub',gap:'Missing'};
+  return `<span class="badge ${map[s]||'badge-gap'}">${label[s]||s}</span>`;
+}
+
+let activeFilter = 'all';
+function renderFeatureTable() {
+  const tbody = document.getElementById('feature-tbody');
+  const rows = features.filter(f => {
+    if (activeFilter === 'all') return true;
+    if (activeFilter === 'gaps') return f.status === 'gap' || f.status === 'stub' || f.status === 'partial';
+    return f.status === activeFilter;
+  });
+  tbody.innerHTML = rows.map(f => `<tr>
+    <td style="color:#aaa;font-size:12px;">${f.id}</td>
+    <td style="font-weight:500;">${f.name}</td>
+    <td style="color:#888;font-size:12px;">${modules.find(m=>m.id===f.mod)?.name||f.mod}</td>
+    <td>${statusBadge(f.status)}</td>
+    <td style="color:#666;font-size:12px;max-width:260px;">${f.note}</td>
+  </tr>`).join('');
+}
+
+function renderFilters() {
+  const el = document.getElementById('filter-row');
+  const opts = [{k:'all',l:'All (54)'},{k:'ok',l:'Implemented'},{k:'partial',l:'Partial'},{k:'stub',l:'Stub'},{k:'gap',l:'Missing'}];
+  el.innerHTML = opts.map(o => `<button class="filter-btn${activeFilter===o.k?' on':''}" onclick="setFilter('${o.k}')">${o.l}</button>`).join('');
+}
+
+function setFilter(f) {
+  activeFilter = f;
+  renderFilters();
+  renderFeatureTable();
+}
+
+function renderGaps() {
+  const byPri = {high:document.getElementById('gaps-high'),med:document.getElementById('gaps-med'),low:document.getElementById('gaps-low')};
+  gaps.forEach(g => {
+    const div = document.createElement('div');
+    div.className = `gap-card ${g.priority}`;
+    div.innerHTML = `<div class="gap-title">${g.title}</div>
+      <div class="gap-body">${g.detail}</div>
+      <span class="gap-file">${g.file}</span>`;
+    byPri[g.priority].appendChild(div);
+  });
+}
+
+function renderPrompts() {
+  const el = document.getElementById('prompt-list');
+  el.innerHTML = prompts.map(p => `<div class="prompt-card">
+    <div class="prompt-id">${p.id}</div>
+    <div class="prompt-title">${p.title}</div>
+    <div class="prompt-box">${p.text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+    <button class="copy-btn" onclick="copyPrompt(this, ${JSON.stringify(p.text)})">Copy prompt</button>
+  </div>`).join('');
+}
+
+function copyPrompt(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy prompt'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+
+function renderRoadmap() {
+  const el = document.getElementById('roadmap-list');
+  el.innerHTML = roadmap.map(r => `<div class="roadmap-item">
+    <div class="roadmap-num">${r.num}</div>
+    <div class="roadmap-content">
+      <div class="roadmap-name">${r.name}
+        <span class="effort-badge" style="color:${r.ec};background:${r.eb};">${r.effort}</span>
+      </div>
+      <div class="roadmap-desc">${r.desc}</div>
+    </div>
+  </div>`).join('');
+}
+
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+renderModuleBars();
+renderModuleCards();
+renderFilters();
+renderFeatureTable();
+renderGaps();
+renderPrompts();
+renderRoadmap();
+</script>
+</body>
+</html>

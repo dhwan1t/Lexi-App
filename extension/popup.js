@@ -93,7 +93,7 @@ class ExtensionPopup {
         // Open web app
         const openWebApp = document.getElementById('openWebApp');
         openWebApp.addEventListener('click', () => {
-            chrome.tabs.create({ url: 'http://localhost:3000/lexi-tool' });
+            chrome.tabs.create({ url: 'http://localhost:3000/reader' });
         });
 
         // Reset page

@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lexi App — Restructure Promptbook</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; color: #1a1a1a; background: #f5f4f0; min-height: 100vh; }
+.page { max-width: 980px; margin: 0 auto; padding: 32px 24px; }
+h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.subtitle { font-size: 13px; color: #777; margin-bottom: 24px; }
+
+.top-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; border-bottom: 1px solid #e0ddd5; padding-bottom: 16px; }
+.nav-btn { padding: 6px 16px; border: 1px solid #d0cdc5; border-radius: 6px; background: #fff; color: #555; cursor: pointer; font-size: 13px; font-family: inherit; transition: all .15s; }
+.nav-btn.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; font-weight: 500; }
+.nav-btn:hover:not(.active) { background: #eceae4; color: #1a1a1a; }
+
+.section { display: none; }
+.section.active { display: block; }
+
+.intro { font-size: 13px; color: #555; line-height: 1.7; margin-bottom: 20px; background: #fff; border: 1px solid #e0ddd5; border-radius: 8px; padding: 14px 16px; }
+
+/* Issue cards */
+.issue-group { margin-bottom: 28px; }
+.section-label { font-size: 11px; font-weight: 700; color: #999; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.section-label::after { content: ''; flex: 1; height: 1px; background: #e8e5df; }
+
+.issue-card { background: #fff; border: 1px solid #e0ddd5; border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
+.issue-header { padding: 12px 16px; cursor: pointer; display: flex; align-items: center; gap: 10px; user-select: none; }
+.issue-header:hover { background: #faf9f6; }
+.issue-sev { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.issue-title { font-size: 13px; font-weight: 600; flex: 1; }
+.issue-tag { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+.tag-junk { background: #fee2e2; color: #991b1b; }
+.tag-dup { background: #fde8f0; color: #9d174d; }
+.tag-rename { background: #fef3c7; color: #92400e; }
+.tag-config { background: #e0e7ff; color: #3730a3; }
+.tag-route { background: #d1fae5; color: #065f46; }
+.tag-dead { background: #f3f4f6; color: #374151; }
+.chevron { font-size: 11px; color: #aaa; transition: transform .2s; }
+.chevron.open { transform: rotate(90deg); }
+.issue-body { display: none; padding: 0 16px 14px; border-top: 1px solid #f0ede8; }
+.issue-body.open { display: block; }
+.issue-desc { font-size: 13px; color: #555; line-height: 1.65; margin: 10px 0 10px; }
+.issue-files { font-size: 11px; color: #888; font-family: 'SF Mono','Consolas',monospace; background: #f5f4f0; padding: 8px 10px; border-radius: 5px; margin-bottom: 10px; }
+.fix-label { font-size: 11px; font-weight: 700; color: #1a1a1a; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+.code-block { background: #1e1e2e; color: #cdd6f4; font-family: 'SF Mono','Consolas','Courier New',monospace; font-size: 12px; line-height: 1.7; padding: 14px 16px; border-radius: 6px; overflow-x: auto; white-space: pre; }
+.code-block .c { color: #6c7086; }
+.code-block .k { color: #cba6f7; }
+.code-block .s { color: #a6e3a1; }
+.code-block .del { color: #f38ba8; }
+.code-block .add { color: #a6e3a1; }
+.code-block .h { color: #89b4fa; }
+.code-block .warn { color: #fab387; }
+
+/* Prompt cards */
+.prompt-card { background: #fff; border: 1px solid #e0ddd5; border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+.prompt-id { font-size: 10px; font-weight: 700; color: #bbb; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+.prompt-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.prompt-scope { font-size: 12px; color: #888; margin-bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+.scope-tag { background: #f0ede8; color: #555; padding: 1px 8px; border-radius: 4px; font-size: 11px; }
+.prompt-box { background: #f5f4f0; border: 1px solid #e0ddd5; border-radius: 6px; padding: 14px 16px; font-size: 12px; color: #333; line-height: 1.75; white-space: pre-wrap; font-family: 'SF Mono','Consolas',monospace; max-height: 320px; overflow-y: auto; }
+.copy-btn { margin-top: 10px; padding: 5px 14px; border: 1px solid #d0cdc5; border-radius: 5px; background: #fff; color: #555; cursor: pointer; font-size: 12px; font-family: inherit; transition: all .15s; }
+.copy-btn:hover { background: #f0ede8; }
+.copy-btn.copied { background: #eaf3de; color: #3b6d11; border-color: #b4d888; }
+
+/* Tree view */
+.tree-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+@media (max-width: 640px) { .tree-compare { grid-template-columns: 1fr; } }
+.tree-box { background: #fff; border: 1px solid #e0ddd5; border-radius: 8px; overflow: hidden; }
+.tree-box-header { padding: 10px 14px; font-size: 12px; font-weight: 700; border-bottom: 1px solid #e0ddd5; display: flex; align-items: center; gap: 6px; }
+.tree-box-header.before { background: #fff5f5; color: #991b1b; }
+.tree-box-header.after { background: #f0fdf4; color: #065f46; }
+.tree-content { font-family: 'SF Mono','Consolas',monospace; font-size: 11.5px; line-height: 1.9; padding: 12px 14px; color: #333; overflow-x: auto; }
+.tree-content .gone { color: #f38ba8; text-decoration: line-through; opacity: 0.6; }
+.tree-content .new { color: #a6e3a1; }
+.tree-content .same { color: #777; }
+.tree-content .moved { color: #fab387; }
+.tree-content .dir { color: #89b4fa; font-weight: 600; }
+
+/* Git section */
+.git-step { background: #fff; border: 1px solid #e0ddd5; border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
+.git-step-header { background: #1e1e2e; color: #cdd6f4; padding: 10px 16px; font-size: 12px; font-weight: 700; font-family: 'SF Mono','Consolas',monospace; display: flex; align-items: center; justify-content: space-between; }
+.git-step-body { padding: 0; }
+.git-cmd { background: #1e1e2e; color: #a6e3a1; font-family: 'SF Mono','Consolas',monospace; font-size: 12.5px; padding: 10px 16px; border-top: 1px solid #313244; line-height: 1.8; white-space: pre; overflow-x: auto; }
+.git-note { font-size: 12px; color: #666; padding: 10px 16px; line-height: 1.6; border-top: 1px solid #f0ede8; background: #faf9f6; }
+
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px; }
+.metric { background: #fff; border: 1px solid #e0ddd5; border-radius: 8px; padding: 14px 16px; }
+.metric-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+.metric-value { font-size: 26px; font-weight: 700; }
+.metric-value.red { color: #E24B4A; }
+.metric-value.amber { color: #BA7517; }
+.metric-value.green { color: #1D9E75; }
+
+.copy-small { padding: 3px 10px; border: 1px solid #d0cdc5; border-radius: 4px; background: #fff; color: #777; cursor: pointer; font-size: 11px; font-family: inherit; }
+.copy-small:hover { background: #f0ede8; }
+.copy-small.ok { background: #eaf3de; color: #3b6d11; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Lexi App — Restructure Promptbook</h1>
+  <p class="subtitle">File tree cleanup · Dead code removal · Route fixes · Config migration · GitHub push guide</p>
+
+  <nav class="top-nav">
+    <button class="nav-btn active" onclick="show('overview',this)">Overview</button>
+    <button class="nav-btn" onclick="show('issues',this)">All Issues (18)</button>
+    <button class="nav-btn" onclick="show('tree',this)">Before / After Tree</button>
+    <button class="nav-btn" onclick="show('prompts',this)">Prompts</button>
+    <button class="nav-btn" onclick="show('git',this)">Git Commands</button>
+  </nav>
+
+  <!-- OVERVIEW -->
+  <div id="sec-overview" class="section active">
+    <div class="summary-grid">
+      <div class="metric"><div class="metric-label">Junk files / folders</div><div class="metric-value red">8</div></div>
+      <div class="metric"><div class="metric-label">Duplicate components</div><div class="metric-value red">4</div></div>
+      <div class="metric"><div class="metric-label">Wrong extensions</div><div class="metric-value amber">5</div></div>
+      <div class="metric"><div class="metric-label">Messy routes</div><div class="metric-value amber">3</div></div>
+      <div class="metric"><div class="metric-label">Files to delete</div><div class="metric-value red">12</div></div>
+      <div class="metric"><div class="metric-label">Files to rename</div><div class="metric-value amber">6</div></div>
+    </div>
+
+    <div class="intro">
+      <strong>What's wrong:</strong> The project mixes Next.js config files that should be <code>.mjs</code> or <code>.ts</code> with old <code>.js</code> CommonJS format. There are 6 internal dev-notes scattered as <code>.md</code> files at root and inside <code>extension/</code>. A folder literally named <code>randoms YES/</code> sits at root. Public assets have spaces in their filenames. There are two Header components, two ProfileMenu components, and two content scripts for the extension with no clear winner. Route names are inconsistent (<code>lexi-tool</code>, <code>learn-writing</code>, <code>lexi-mate</code> use different conventions). A <code>memory.json</code> AI context file and a no-extension <code>Prd</code> file are committed to the repo. The <code>build-extension</code> npm script is a duplicate alias.
+    </div>
+
+    <div class="section-label">Issues by category</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+      <div style="background:#fff;border:1px solid #e0ddd5;border-radius:8px;padding:14px 16px;">
+        <div style="font-size:12px;font-weight:700;color:#991b1b;margin-bottom:8px;">🗑 Junk to delete</div>
+        <div style="font-size:12px;color:#555;line-height:1.8;">randoms YES/<br>memory.json<br>Prd (no extension)<br>install_fonts.sh<br>5× internal .md notes<br>EXTENSION_*.md docs</div>
+      </div>
+      <div style="background:#fff;border:1px solid #e0ddd5;border-radius:8px;padding:14px 16px;">
+        <div style="font-size:12px;font-weight:700;color:#9d174d;margin-bottom:8px;">♻️ Duplicates to remove</div>
+        <div style="font-size:12px;color:#555;line-height:1.8;">Header.tsx (→ GlobalHeader wins)<br>LandingHeader.tsx (unused)<br>content.js (→ content-enhanced.js)<br>build-extension script alias</div>
+      </div>
+      <div style="background:#fff;border:1px solid #e0ddd5;border-radius:8px;padding:14px 16px;">
+        <div style="font-size:12px;font-weight:700;color:#92400e;margin-bottom:8px;">✏️ Renames needed</div>
+        <div style="font-size:12px;color:#555;line-height:1.8;">next.config.js → .mjs<br>tailwind.config.js → .ts<br>postcss.config.js → .mjs<br>"lexi app logo.png" → lexi-logo.png<br>"1.svg" → hero-illustration.svg<br>content-enhanced.js → content.js</div>
+      </div>
+      <div style="background:#fff;border:1px solid #e0ddd5;border-radius:8px;padding:14px 16px;">
+        <div style="font-size:12px;font-weight:700;color:#065f46;margin-bottom:8px;">📁 Routes to normalise</div>
+        <div style="font-size:12px;color:#555;line-height:1.8;">learn-writing → learn/writing<br>lexi-mate → chat<br>lexi-tool → reader<br>(all kebab, all under logical parent)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ISSUES -->
+  <div id="sec-issues" class="section">
+    <div class="intro">Click any issue to expand the exact shell commands or code changes needed to fix it.</div>
+
+    <div class="issue-group">
+      <div class="section-label">Junk files &amp; folders — delete these entirely</div>
+
+      <div class="issue-card">
+        <div class="issue-header" onclick="toggle(this)">
+          <span class="issue-sev" style="background:#E24B4A"></span>
+          <span class="issue-title"><code>randoms YES/</code> — folder with a space, contains one .drawio sketch</span>
+          <span class="issue-tag tag-junk">Junk</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="issue-body">
+          <div class="issue-desc">A folder literally named <strong>randoms YES</strong> (with a space) sits at the project root. It contains a single <code>achievements.drawio</code> design sketch. This is a personal scratch file, not source code. Anyone cloning the repo sees this immediately.</div>
+          <div class="issue-files">randoms YES/achievements.drawio</div>
+          <div class="fix-label">Fix — run this</div>
+          <div class="code-block"><span class="del">git rm -r "randoms YES/"</span>
+<span class="c"># If you want to keep the sketch locally:</span>
+cp "randoms YES/achievements.drawio" ~/Desktop/achievements.drawio
+git rm -r "randoms YES/"</div>
+        </div>
+      </div>
+
+      <div class="issue-card">
+        <div class="issue-header" onclick="toggle(this)">
+          <span class="issue-sev" style="background:#E24B4A"></span>
+          <span class="issue-title"><code>memory.json</code> — AI context file committed to repo</span>
+          <span class="issue-tag tag-junk">Junk</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="issue-body">
+          <div class="issue-desc"><code>memory.json</code> is a Claude/AI assistant context file listing your app's stack, routes, and demo URLs. It has no runtime role. Committing it exposes your local dev setup and looks unprofessional.</div>
+          <div class="issue-files">memory.json</div>
+          <div class="fix-label">Fix</div>
+          <div class="code-block">git rm memory.json
+<span class="c"># Add to .gitignore to prevent future commits:</span>
+echo "memory.json" >> .gitignore</div>
+        </div>
+      </div>
+
+      <div class="issue-card">
+        <div class="issue-header" onclick="toggle(this)">
+          <span class="issue-sev" style="background:#E24B4A"></span>
+          <span class="issue-title"><code>Prd</code> — no file extension, not a code file</span>
+          <span class="issue-tag tag-junk">Junk</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="issue-body">
+          <div class="issue-desc">A file named <code>Prd</code> (no extension) at root contains the Product Requirements Document as plain text. If you want this in the repo, it should be <code>docs/PRD.md</code>. Otherwise delete it.</div>
+          <div class="issue-files">Prd</div>
+          <div class="fix-label">Option A — move to docs/</div>
+          <div class="code-block">mkdir -p docs
+mv Prd docs/PRD.md
+git add docs/PRD.md
+git rm Prd</div>
+          <div class="fix-label" style="margin-top:10px;">Option B — delete it</div>
+          <div class="code-block">git rm Prd</div>
+        </div>
+      </div>
+
+      <div class="issue-card">
+        <div class="issue-header" onclick="toggle(this)">
+          <span class="issue-sev" style="background:#E24B4A"></span>
+          <span class="issue-title"><code>install_fonts.sh</code> — empty script (1 byte)</span>
+          <span class="issue-tag tag-junk">Junk</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="issue-body">
+          <div class="issue-desc">This shell script is 1 byte — completely empty. It was likely a placeholder that was never written. Delete it.</div>
+          <div class="issue-files">install_fonts.sh</div>
+          <div class="fix-label">Fix</div>
+          <div class="code-block">git rm install_fonts.sh</div>
+        </div>
+      </div>
+
+      <div class="issue-card">
+        <div class="issue-header" onclick="toggle(this)">
+          <span class="issue-sev" style="background:#EF9F27"></span>
+          <span class="issue-title">5 internal dev-note .md files at root and in extension/</span>
+          <span class="issue-tag tag-junk">Junk</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="issue-body">
+          <div class="issue-desc">These are personal development notes and AI-generated summaries that were committed by accident. <code>README.md</code> and <code>CONTRIBUTING.md</code> are the only .md files that belong at root. All others should be deleted or consolidated into a <code>docs/</code> folder.</div>
+          <div class="issue-files">EXTENSION_COMPLETE.md
+LANDING_PAGE_UPDATE.md
+LEARNING_MODULE.md
+ROUTES_RESTRUCTURED.md
+extension/ASSETS_SETUP.md
+extension/EXTENSION_PLAN.md
+extension/IMPLEMENTATION_SUMMARY.md
+extension/QUICK_REFERENCE.md
+extension/TESTING_GUIDE.md
+extension/fonts/README.md
+public/fonts/README.md</div>
+          <div class="fix-label">Fix — delete all internal notes</div>
+          <div class="code-block">git rm EXTENSION_COMPLETE.md LANDING_PAGE_UPDATE.md \
+       LEARNING_MODULE.md ROUTES_RESTRUCTURED.md
+git rm extension/ASSETS_SETUP.md extension/EXTENSION_PLAN.md \
+       extension/IMPLEMENTATION_SUMMARY.md extension/QUICK_REFERENCE.md \
+       extension/TESTING_GUIDE.md extension/fonts/README.md \
+       public/fonts/README.md</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="issue-group">
+      <div class="section-label">Public assets — spaces in filenames</div>
+
+      <div class="issue-card">
+        <div class="issue-header" onclick="toggle(this)">
+          <span class="issue-sev" style="background:#E24B4A"></span>
+          <span class="issue-title">Public assets have spaces in filenames (<code>lexi app logo.png</code>)</span>
+          <span class="issue-tag tag-rename">Rename</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="issue-body">
+          <div class="issue-desc">Filenames with spaces break URL references, cause issues in CI/CD pipelines, and look unprofessional. <code>1.svg</code> is also a meaningless name.</div>
+          <div class="issue-files">public/lexi app logo.png  →  public/lexi-logo.png
+public/lexi app logo.svg  →  public/lexi-logo.svg
+public/lexi app.png       →  public/lexi-hero.png
+public/1.svg              →  public/hero-illustration.svg</div>
+          <div class="fix-label">Fix</div>
+          <div class="code-block">cd public
+git mv "lexi app logo.png" lexi-logo.png
+git mv "lexi app logo.svg" lexi-logo.svg
+git mv "lexi app.png" lexi-hero.png
+git mv 1.svg hero-illustration.svg
+cd ..</div>
+          <div class="fix-label" style="margin-top:10px;">Then update all references in source</div>
+          <div class="code-block"><span class="c"># Find all references to old names and update them:</span>
+grep -r "lexi app\|1\.svg" src/ --include="*.tsx" --include="*.ts" -l</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="issue-group">
+      <div class="section-label">Duplicate components — pick one, delete the other</div>
+
+      <div class="issue-card">
+        <div class="issue-header" onclick="toggle(this)">
+          <span class="issue-sev" style="background:#E24B4A"></span>
+          <span class="issue-title"><code>Header.tsx</code> and <code>GlobalHeader.tsx</code> — two headers, only one used</span>
+          <span class="issue-tag tag-dup">Duplicate</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="issue-body">
+          <div class="issue-desc"><code>GlobalHeader.tsx</code> (144 lines) is imported in <code>layout.tsx</code> and is the one actually rendered on every page. <code>Header.tsx</code> (112 lines) is an older version — it's not imported anywhere in the app. Delete it.</div>
+          <div class="issue-files">src/components/layout/Header.tsx         ← DELETE (not imported anywhere)
+src/components/layout/GlobalHeader.tsx  ← KEEP (used in layout.tsx)</div>
+          <div class="fix-label">Fix</div>
+          <div class="code-block">git rm src/components/layout/Header.tsx</div>
+        </div>
+      </div>
+
+      <div class="issue-card">
+        <div class="issue-header" onclick="toggle(this)">
+          <span class="issue-sev" style="background:#E24B4A"></span>
+          <span class="issue-title"><code>LandingHeader.tsx</code> — defined but never imported</span>
+          <span class="issue-tag tag-dup">Dead code</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="issue-body">
+          <div class="issue-desc"><code>LandingHeader.tsx</code> is a component that is defined in <code>src/components/landing/</code> but grep confirms it is never imported anywhere. The landing page (<code>src/app/page.tsx</code>) uses <code>GlobalHeader</code> via <code>layout.tsx</code>.</div>
+          <div class="issue-files">src/components/landing/LandingHeader.tsx  ← DELETE (zero imports)</div>
+          <div class="fix-label">Fix</div>
+          <div class="code-block">git rm src/components/landing/LandingHeader.tsx</div>
+        </div>
+      </div>
+
+      <div class="issue-card">
+        <div class="issue-header" onclick="toggle(this)">
+          <span class="issue-sev" style="background:#EF9F27"></span>
+          <span class="issue-title"><code>content.js</code> vs <code>content-enhanced.js</code> — two extension content scripts</span>
+          <span class="issue-tag tag-dup">Duplicate</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="issue-body">
+          <div class="issue-desc"><code>content.js</code> (237 lines) is an older, simpler version. <code>content-enhanced.js</code> (517 lines) is the full implementation. The webpack config bundles <code>content.js</code> as the entry point, meaning the enhanced version is never actually built. Rename enhanced to content, delete the old one.</div>
+          <div class="issue-files">extension/content.js           ← old, 237 lines — DELETE
+extension/content-enhanced.js  ← full version, 517 lines — RENAME to content.js</div>
+          <div class="fix-label">Fix</div>
+          <div class="code-block">git rm extension/content.js
+git mv extension/content-enhanced.js extension/content.js
+<span class="c"># webpack.extension.config.js entry already points to content.js — no change needed</span></div>
+        </div>
+      </div>
+
+      <div class="issue-card">
+        <div class="issue-header" onclick="toggle(this)">
+          <span class="issue-sev" style="background:#EF9F27"></span>
+          <span class="issue-title"><code>build-extension</code> npm script is a duplicate alias</span>
+          <span class="issue-tag tag-dup">Duplicate</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="issue-body">
+          <div class="issue-desc"><code>package.json</code> has both <code>"build-extension": "npm run build:extension"</code> and <code>"build:extension": "webpack ..."</code>. The first just calls the second. Remove the alias and keep only the canonical colon-style script.</div>
+          <div class="issue-files">package.json — scripts section</div>
+          <div class="fix-label">Fix — edit package.json scripts to:</div>
+          <div class="code-block">"scripts": {
+  "dev": "next dev -p 3000 -H 0.0.0.0",
+  "build": "next build",
+  "start": "next start -p 3000",
+  "lint": "next lint",
+  "type-check": "tsc --noEmit",
+  <span class="del">// REMOVE: "build-extension": "npm run build:extension",</span>
+  "build:extension": "webpack --config webpack.extension.config.js"
+}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="issue-group">
+      <div class="section-label">Config files — wrong extension (.js → .mjs or .ts)</div>
+
+      <div class="issue-card">
+        <div class="issue-header" onclick="toggle(this)">
+          <span class="issue-sev" style="background:#EF9F27"></span>
+          <span class="issue-title"><code>next.config.js</code> should be <code>next.config.mjs</code></span>
+          <span class="issue-tag tag-config">Config</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="issue-body">
+          <div class="issue-desc">Next.js 14 with the App Router uses ES modules. The official Next.js 14 scaffold generates <code>next.config.mjs</code>. Using <code>.js</code> with <code>module.exports =</code> is the old CommonJS format. Rename and convert to ESM.</div>
+          <div class="issue-files">next.config.js  →  next.config.mjs</div>
+          <div class="fix-label">Fix</div>
+          <div class="code-block">git mv next.config.js next.config.mjs</div>
+          <div class="fix-label" style="margin-top:10px;">Then update next.config.mjs content:</div>
+          <div class="code-block"><span class="del">// OLD (CommonJS)</span>
+<span class="del">const nextConfig = { ... }</span>
+<span class="del">module.exports = nextConfig</span>
+
+<span class="add">// NEW (ESM)</span>
+<span class="add">/** @type {import('next').NextConfig} */</span>
+<span class="add">const nextConfig = {</span>
+<span class="add">  reactStrictMode: true,</span>
+<span class="add">  // swcMinify is default true in Next 14, remove it</span>
+<span class="add">  webpack: (config, { isServer }) => {</span>
+<span class="add">    // ... same webpack config ...</span>
+<span class="add">    return config</span>
+<span class="add">  },</span>
+<span class="add">}</span>
+<span class="add">export default nextConfig</span></div>
+        </div>
+      </div>
+
+      <div class="issue-card">
+        <div class="issue-header" onclick="toggle(this)">
+          <span class="issue-sev" style="background:#EF9F27"></span>
+          <span class="issue-title"><code>tailwind.config.js</code> should be <code>tailwind.config.ts</code></span>
+          <span class="issue-tag tag-config">Config</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="issue-body">
+          <div class="issue-desc">Since the rest of the project is TypeScript, the Tailwind config should be <code>.ts</code> for type-checking and IDE autocomplete on the config object.</div>
+          <div class="issue-files">tailwind.config.js  →  tailwind.config.ts</div>
+          <div class="fix-label">Fix</div>
+          <div class="code-block">git mv tailwind.config.js tailwind.config.ts</div>
+          <div class="fix-label" style="margin-top:10px;">Update header of tailwind.config.ts:</div>
+          <div class="code-block"><span class="del">/** @type {import('tailwindcss').Config} */</span>
+<span class="del">module.exports = {</span>
+
+<span class="add">import type { Config } from 'tailwindcss'</span>
+<span class="add">const config: Config = {</span>
+<span class="add">  // ... rest stays the same ...</span>
+<span class="add">}</span>
+<span class="add">export default config</span></div>
+        </div>
+      </div>
+
+      <div class="issue-card">
+        <div class="issue-header" onclick="toggle(this)">
+          <span class="issue-sev" style="background:#EF9F27"></span>
+          <span class="issue-title"><code>postcss.config.js</code> should be <code>postcss.config.mjs</code></span>
+          <span class="issue-tag tag-config">Config</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="issue-body">
+          <div class="issue-desc">Same as next.config — the official Next.js 14 scaffold generates <code>postcss.config.mjs</code> in ESM format.</div>
+          <div class="issue-files">postcss.config.js  →  postcss.config.mjs</div>
+          <div class="fix-label">Fix</div>
+          <div class="code-block">git mv postcss.config.js postcss.config.mjs</div>
+          <div class="fix-label" style="margin-top:10px;">Update postcss.config.mjs:</div>
+          <div class="code-block"><span class="del">module.exports = { plugins: { tailwindcss: {}, autoprefixer: {} } }</span>
+
+<span class="add">export default { plugins: { tailwindcss: {}, autoprefixer: {} } }</span></div>
+        </div>
+      </div>
+
+      <div class="issue-card">
+        <div class="issue-header" onclick="toggle(this)">
+          <span class="issue-sev" style="background:#EF9F27"></span>
+          <span class="issue-title"><code>eslint.config.js</code> uses old CJS <code>require()</code> syntax</span>
+          <span class="issue-tag tag-config">Config</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="issue-body">
+          <div class="issue-desc">The ESLint flat config file uses <code>const { ESLint } = require('eslint')</code> and <code>module.exports =</code>. It should use ESM imports to match the rest of the project.</div>
+          <div class="issue-files">eslint.config.js (update in place — keep .js extension for ESLint flat config)</div>
+          <div class="fix-label">Fix — replace CJS with ESM in eslint.config.js</div>
+          <div class="code-block"><span class="del">const { ESLint } = require('eslint');</span>
+<span class="del">module.exports = [...]</span>
+
+<span class="add">import js from '@eslint/js'</span>
+<span class="add">import tsPlugin from '@typescript-eslint/eslint-plugin'</span>
+<span class="add">import tsParser from '@typescript-eslint/parser'</span>
+<span class="add">import nextPlugin from '@next/eslint-plugin-next'</span>
+<span class="add">
+export default [</span>
+<span class="add">  { files: ['**/*.{js,jsx,ts,tsx}'], ... }</span>
+<span class="add">]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="issue-group">
+      <div class="section-label">Route naming — inconsistent conventions</div>
+
+      <div class="issue-card">
+        <div class="issue-header" onclick="toggle(this)">
+          <span class="issue-sev" style="background:#639922"></span>
+          <span class="issue-title">Route <code>/learn-writing</code> should be <code>/learn/writing</code></span>
+          <span class="issue-tag tag-route">Route</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="issue-body">
+          <div class="issue-desc">Numbers learning lives at <code>/learn/numbers</code>. Alphabet learning lives at <code>/learn</code>. Writing practice should logically sit at <code>/learn/writing</code> to complete the pattern, not as a top-level route.</div>
+          <div class="issue-files">src/app/learn-writing/  →  src/app/learn/writing/</div>
+          <div class="fix-label">Fix</div>
+          <div class="code-block">mkdir -p src/app/learn/writing
+git mv src/app/learn-writing/page.tsx src/app/learn/writing/page.tsx
+git rm -r src/app/learn-writing
+<span class="c"># Update all hrefs pointing to /learn-writing:</span>
+grep -r "learn-writing" src/ --include="*.tsx" -l
+<span class="c"># Then replace "/learn-writing" with "/learn/writing" in each file</span></div>
+        </div>
+      </div>
+
+      <div class="issue-card">
+        <div class="issue-header" onclick="toggle(this)">
+          <span class="issue-sev" style="background:#639922"></span>
+          <span class="issue-title">Route <code>/lexi-tool</code> should be <code>/reader</code></span>
+          <span class="issue-tag tag-route">Route</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="issue-body">
+          <div class="issue-desc"><code>/lexi-tool</code> is the enhanced reading page. Naming a route after your brand's internal codename is not user-friendly. <code>/reader</code> is descriptive, short, and professional. Update all links.</div>
+          <div class="issue-files">src/app/lexi-tool/  →  src/app/reader/</div>
+          <div class="fix-label">Fix</div>
+          <div class="code-block">mkdir -p src/app/reader
+git mv src/app/lexi-tool/page.tsx src/app/reader/page.tsx
+git rm -r src/app/lexi-tool
+<span class="c"># Update all hrefs:</span>
+grep -r "lexi-tool" src/ --include="*.tsx" -l</div>
+        </div>
+      </div>
+
+      <div class="issue-card">
+        <div class="issue-header" onclick="toggle(this)">
+          <span class="issue-sev" style="background:#639922"></span>
+          <span class="issue-title">Route <code>/lexi-mate</code> should be <code>/chat</code></span>
+          <span class="issue-tag tag-route">Route</span>
+          <span class="chevron">▶</span>
+        </div>
+        <div class="issue-body">
+          <div class="issue-desc">Same issue — <code>/lexi-mate</code> is an internal feature name. The URL should describe what the page does. <code>/chat</code> is clean and intuitive. If you want to keep branding, <code>/support</code> also works.</div>
+          <div class="issue-files">src/app/lexi-mate/  →  src/app/chat/</div>
+          <div class="fix-label">Fix</div>
+          <div class="code-block">mkdir -p src/app/chat
+git mv src/app/lexi-mate/page.tsx src/app/chat/page.tsx
+git rm -r src/app/lexi-mate
+<span class="c"># Update all hrefs:</span>
+grep -r "lexi-mate" src/ --include="*.tsx" -l</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TREE -->
+  <div id="sec-tree" class="section">
+    <div class="intro">Files in <span style="color:#f38ba8;font-family:monospace;">red strikethrough</span> are deleted. <span style="color:#fab387;font-family:monospace;">Orange</span> = renamed/moved. <span style="color:#a6e3a1;font-family:monospace;">Green</span> = new or corrected name.</div>
+    <div class="tree-compare">
+      <div class="tree-box">
+        <div class="tree-box-header before">✗ Before (messy)</div>
+        <div class="tree-content">
+<span class="dir">lexi-app/</span>
+├── <span class="same">CONTRIBUTING.md</span>
+├── <span class="gone">EXTENSION_COMPLETE.md</span>
+├── <span class="gone">LANDING_PAGE_UPDATE.md</span>
+├── <span class="gone">LEARNING_MODULE.md</span>
+├── <span class="gone">Prd</span>
+├── <span class="same">README.md</span>
+├── <span class="gone">ROUTES_RESTRUCTURED.md</span>
+├── <span class="same">eslint.config.js</span>
+├── <span class="gone">install_fonts.sh</span>
+├── <span class="gone">memory.json</span>
+├── <span class="moved">next.config.js</span>
+├── <span class="same">package.json</span>
+├── <span class="moved">postcss.config.js</span>
+├── <span class="moved">tailwind.config.js</span>
+├── <span class="same">tsconfig.json</span>
+├── <span class="same">webpack.extension.config.js</span>
+│
+├── <span class="dir">extension/</span>
+│   ├── <span class="gone">ASSETS_SETUP.md</span>
+│   ├── <span class="gone">EXTENSION_PLAN.md</span>
+│   ├── <span class="gone">IMPLEMENTATION_SUMMARY.md</span>
+│   ├── <span class="gone">QUICK_REFERENCE.md</span>
+│   ├── <span class="gone">README.md</span>
+│   ├── <span class="gone">TESTING_GUIDE.md</span>
+│   ├── <span class="same">background.js</span>
+│   ├── <span class="gone">content-enhanced.js</span>
+│   ├── <span class="moved">content.js</span>  ← old 237-line version
+│   ├── <span class="same">content.css</span>
+│   ├── fonts/ ...
+│   ├── <span class="gone">generate-icons.js</span>
+│   ├── icons/ ...
+│   ├── lib/ ...
+│   ├── <span class="same">manifest.json</span>
+│   ├── <span class="same">popup.css</span>
+│   ├── <span class="same">popup.html</span>
+│   └── <span class="same">popup.js</span>
+│
+├── <span class="dir">public/</span>
+│   ├── <span class="gone">fonts/README.md</span>
+│   ├── <span class="moved">1.svg</span>
+│   ├── <span class="moved">lexi app logo.png</span>
+│   ├── <span class="moved">lexi app logo.svg</span>
+│   └── <span class="moved">lexi app.png</span>
+│
+├── <span class="gone">randoms YES/</span>
+│   └── <span class="gone">achievements.drawio</span>
+│
+└── <span class="dir">src/app/</span>
+    ├── <span class="moved">learn-writing/page.tsx</span>
+    ├── <span class="moved">lexi-mate/page.tsx</span>
+    ├── <span class="moved">lexi-tool/page.tsx</span>
+    ├── learn/page.tsx
+    ├── learn/numbers/page.tsx
+    ├── community/page.tsx
+    └── profile/page.tsx
+
+<span class="dir">src/components/layout/</span>
+├── FontInitializer.tsx
+├── GlobalFontSelector.tsx
+├── GlobalHeader.tsx
+├── <span class="gone">Header.tsx</span>       ← unused duplicate
+├── ProfileMenu.tsx
+└── ThemeProvider.tsx
+
+<span class="dir">src/components/landing/</span>
+├── <span class="gone">LandingHeader.tsx</span>  ← never imported
+├── LandingFooter.tsx
+└── LandingProfileMenu.tsx
+        </div>
+      </div>
+      <div class="tree-box">
+        <div class="tree-box-header after">✓ After (clean)</div>
+        <div class="tree-content">
+<span class="dir">lexi-app/</span>
+├── <span class="same">CONTRIBUTING.md</span>
+├── <span class="same">README.md</span>
+├── <span class="same">eslint.config.js</span>  ← ESM updated
+├── <span class="new">next.config.mjs</span>
+├── <span class="same">package.json</span>
+├── <span class="new">postcss.config.mjs</span>
+├── <span class="new">tailwind.config.ts</span>
+├── <span class="same">tsconfig.json</span>
+├── <span class="same">webpack.extension.config.js</span>
+│
+├── <span class="new">docs/</span>
+│   └── <span class="new">PRD.md</span>  ← moved from root
+│
+├── <span class="dir">extension/</span>
+│   ├── <span class="same">background.js</span>
+│   ├── <span class="new">content.js</span>  ← was content-enhanced.js
+│   ├── <span class="same">content.css</span>
+│   ├── fonts/ ...
+│   ├── icons/ ...
+│   ├── lib/ ...
+│   ├── <span class="same">manifest.json</span>  ← + "storage" permission
+│   ├── <span class="same">popup.css</span>
+│   ├── <span class="same">popup.html</span>
+│   └── <span class="same">popup.js</span>
+│
+├── <span class="dir">public/</span>
+│   ├── <span class="new">hero-illustration.svg</span>
+│   ├── <span class="new">lexi-hero.png</span>
+│   ├── <span class="new">lexi-logo.png</span>
+│   └── <span class="new">lexi-logo.svg</span>
+│
+└── <span class="dir">src/app/</span>
+    ├── <span class="new">chat/page.tsx</span>       ← was lexi-mate/
+    ├── <span class="new">reader/page.tsx</span>     ← was lexi-tool/
+    ├── learn/page.tsx
+    ├── <span class="new">learn/writing/page.tsx</span> ← was learn-writing/
+    ├── learn/numbers/page.tsx
+    ├── community/page.tsx
+    └── profile/page.tsx
+
+<span class="dir">src/components/layout/</span>
+├── FontInitializer.tsx
+├── GlobalFontSelector.tsx
+├── GlobalHeader.tsx
+├── ProfileMenu.tsx
+└── ThemeProvider.tsx
+
+<span class="dir">src/components/landing/</span>
+├── LandingFooter.tsx
+└── LandingProfileMenu.tsx
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROMPTS -->
+  <div id="sec-prompts" class="section">
+    <div class="intro">These prompts are designed to be run sequentially in a code-aware chat session. Run them in order — each builds on the previous.</div>
+
+    <div class="prompt-card">
+      <div class="prompt-id">P01 — Run first</div>
+      <div class="prompt-title">Delete all junk files and folders</div>
+      <div class="prompt-scope">
+        <span class="scope-tag">root</span><span class="scope-tag">extension/</span><span class="scope-tag">randoms YES/</span>
+      </div>
+      <div class="prompt-box">You are cleaning up the Lexi App repository. Run the following deletions and confirm each one.
+
+TASK: Delete all junk, scratch, and AI-context files from the repo. These have no runtime purpose.
+
+Run these git rm commands:
+1. git rm -r "randoms YES/"
+2. git rm memory.json
+3. git rm install_fonts.sh
+4. git rm Prd
+5. git rm EXTENSION_COMPLETE.md LANDING_PAGE_UPDATE.md LEARNING_MODULE.md ROUTES_RESTRUCTURED.md
+6. git rm extension/ASSETS_SETUP.md extension/EXTENSION_PLAN.md extension/IMPLEMENTATION_SUMMARY.md extension/QUICK_REFERENCE.md extension/TESTING_GUIDE.md extension/fonts/README.md public/fonts/README.md
+
+Then add memory.json to .gitignore:
+  echo "memory.json" >> .gitignore
+
+If any file doesn't exist, skip it and continue.
+After all deletions, run: git status
+Show me the output of git status so I can confirm what's been staged.</div>
+      <button class="copy-btn" onclick="copyP(this)">Copy prompt</button>
+    </div>
+
+    <div class="prompt-card">
+      <div class="prompt-id">P02</div>
+      <div class="prompt-title">Fix public asset filenames (remove spaces)</div>
+      <div class="prompt-scope">
+        <span class="scope-tag">public/</span><span class="scope-tag">src/ imports</span>
+      </div>
+      <div class="prompt-box">You are renaming public assets in the Lexi App to remove spaces from filenames.
+
+STEP 1 — Rename with git mv:
+  cd public
+  git mv "lexi app logo.png" lexi-logo.png
+  git mv "lexi app logo.svg" lexi-logo.svg
+  git mv "lexi app.png" lexi-hero.png
+  git mv 1.svg hero-illustration.svg
+  cd ..
+
+STEP 2 — Find all source files that reference the old names:
+  grep -r "lexi app\|1\.svg\|lexi app logo" src/ --include="*.tsx" --include="*.ts" -l
+
+STEP 3 — In each file found, replace:
+  "lexi app logo.png"  →  "lexi-logo.png"
+  "lexi app logo.svg"  →  "lexi-logo.svg"
+  "lexi app.png"       →  "lexi-hero.png"
+  "1.svg"              →  "hero-illustration.svg"
+  "/lexi app logo.png" →  "/lexi-logo.png"
+  "/lexi app logo.svg" →  "/lexi-logo.svg"
+  "/lexi app.png"      →  "/lexi-hero.png"
+  "/1.svg"             →  "/hero-illustration.svg"
+
+Show me every file you modified and confirm the changes.</div>
+      <button class="copy-btn" onclick="copyP(this)">Copy prompt</button>
+    </div>
+
+    <div class="prompt-card">
+      <div class="prompt-id">P03</div>
+      <div class="prompt-title">Remove duplicate components</div>
+      <div class="prompt-scope">
+        <span class="scope-tag">src/components/layout/</span><span class="scope-tag">src/components/landing/</span><span class="scope-tag">extension/</span>
+      </div>
+      <div class="prompt-box">You are removing duplicate and dead-code components from the Lexi App.
+
+TASK 1 — Delete the unused Header.tsx (GlobalHeader.tsx is used in layout.tsx):
+  git rm src/components/layout/Header.tsx
+
+TASK 2 — Delete the never-imported LandingHeader.tsx:
+  Verify first: grep -r "LandingHeader" src/ --include="*.tsx"
+  If it returns nothing (no imports), run: git rm src/components/landing/LandingHeader.tsx
+
+TASK 3 — Replace old content.js with content-enhanced.js in the extension:
+  git rm extension/content.js
+  git mv extension/content-enhanced.js extension/content.js
+  (The webpack.extension.config.js entry point already says content.js, so no config change needed)
+
+TASK 4 — Remove the duplicate build-extension alias from package.json.
+  In the "scripts" section, delete this line:
+    "build-extension": "npm run build:extension",
+  Keep: "build:extension": "webpack --config webpack.extension.config.js"
+
+After all changes, run: git status
+Show me the output.</div>
+      <button class="copy-btn" onclick="copyP(this)">Copy prompt</button>
+    </div>
+
+    <div class="prompt-card">
+      <div class="prompt-id">P04</div>
+      <div class="prompt-title">Migrate config files to correct extensions</div>
+      <div class="prompt-scope">
+        <span class="scope-tag">next.config.js</span><span class="scope-tag">tailwind.config.js</span><span class="scope-tag">postcss.config.js</span>
+      </div>
+      <div class="prompt-box">You are migrating the Lexi App config files to use correct modern extensions.
+
+TASK 1 — next.config.js → next.config.mjs
+  git mv next.config.js next.config.mjs
+  Update next.config.mjs: replace "module.exports = nextConfig" with "export default nextConfig"
+  Also remove "swcMinify: true" — it's the default in Next.js 14 and throws a warning.
+
+TASK 2 — tailwind.config.js → tailwind.config.ts
+  git mv tailwind.config.js tailwind.config.ts
+  Update tailwind.config.ts:
+    - Remove the JSDoc comment /** @type {import('tailwindcss').Config} */
+    - Add at top: import type { Config } from 'tailwindcss'
+    - Change: module.exports = {  →  const config: Config = {
+    - Add at bottom: export default config
+
+TASK 3 — postcss.config.js → postcss.config.mjs
+  git mv postcss.config.js postcss.config.mjs
+  Update postcss.config.mjs:
+    - Change: module.exports = { plugins: ... }
+    - To: export default { plugins: { tailwindcss: {}, autoprefixer: {} } }
+
+After all changes:
+1. Run: git status  (confirm all 3 renames are staged)
+2. Run: npx tsc --noEmit  (confirm TypeScript is still clean)
+3. Show me the final content of each updated file.</div>
+      <button class="copy-btn" onclick="copyP(this)">Copy prompt</button>
+    </div>
+
+    <div class="prompt-card">
+      <div class="prompt-id">P05</div>
+      <div class="prompt-title">Rename routes to be consistent and descriptive</div>
+      <div class="prompt-scope">
+        <span class="scope-tag">src/app/</span><span class="scope-tag">all hrefs</span>
+      </div>
+      <div class="prompt-box">You are renaming three Next.js app routes in the Lexi App for consistency and clarity.
+
+RENAMES:
+  src/app/learn-writing/  →  src/app/learn/writing/
+  src/app/lexi-tool/      →  src/app/reader/
+  src/app/lexi-mate/      →  src/app/chat/
+
+STEP 1 — Create new directories and move page files:
+  mkdir -p src/app/learn/writing src/app/reader src/app/chat
+  git mv src/app/learn-writing/page.tsx src/app/learn/writing/page.tsx
+  git mv src/app/lexi-tool/page.tsx src/app/reader/page.tsx
+  git mv src/app/lexi-mate/page.tsx src/app/chat/page.tsx
+
+STEP 2 — Remove the now-empty old directories:
+  git rm -r src/app/learn-writing
+  git rm -r src/app/lexi-tool
+  git rm -r src/app/lexi-mate
+
+STEP 3 — Find and update ALL href references to old routes:
+  grep -r "learn-writing\|lexi-tool\|lexi-mate" src/ --include="*.tsx" --include="*.ts" -l
+
+In each file found, replace:
+  href="/learn-writing"  →  href="/learn/writing"
+  href="/lexi-tool"      →  href="/reader"
+  href="/lexi-mate"      →  href="/chat"
+  (same for any push('/...') or Link href={...} variants)
+
+STEP 4 — Also check the extension popup.js for any hardcoded app URLs:
+  grep -r "lexi-tool\|lexi-mate\|learn-writing" extension/ 
+
+STEP 5 — Confirm by running: git status && npx tsc --noEmit
+Show me both outputs.</div>
+      <button class="copy-btn" onclick="copyP(this)">Copy prompt</button>
+    </div>
+
+    <div class="prompt-card">
+      <div class="prompt-id">P06 — Final</div>
+      <div class="prompt-title">Move PRD to docs/ and do a final sanity check</div>
+      <div class="prompt-scope">
+        <span class="scope-tag">docs/</span><span class="scope-tag">TypeScript</span><span class="scope-tag">build</span>
+      </div>
+      <div class="prompt-box">You are doing the final cleanup step for the Lexi App restructure.
+
+TASK 1 — Move Prd to docs/PRD.md:
+  mkdir -p docs
+  cp Prd docs/PRD.md
+  git add docs/PRD.md
+  git rm Prd
+
+TASK 2 — Verify TypeScript compiles cleanly:
+  npx tsc --noEmit
+  If there are any errors related to the renamed config files or moved routes, fix them.
+
+TASK 3 — Verify ESLint passes:
+  npm run lint
+
+TASK 4 — Do a full git status check:
+  git status
+  git diff --staged --stat
+
+TASK 5 — Confirm the final file tree looks clean:
+  find . -type f -not -path "./.git/*" -not -path "./node_modules/*" -not -path "./.next/*" | sort
+
+Show me the output of step 4 and 5. Report any issues found.</div>
+      <button class="copy-btn" onclick="copyP(this)">Copy prompt</button>
+    </div>
+  </div>
+
+  <!-- GIT -->
+  <div id="sec-git" class="section">
+    <div class="intro">Run these commands in order after you've applied all the restructure changes. Each block is a logical commit — keep them separate for a clean git history.</div>
+
+    <div class="git-step">
+      <div class="git-step-header">Step 1 — Initial setup (if not already on GitHub)</div>
+      <div class="git-cmd">
+<span style="color:#6c7086"># If you don't have a remote yet:</span>
+git init
+git remote add origin https://github.com/YOUR_USERNAME/lexi-app.git
+
+<span style="color:#6c7086"># If repo already exists on GitHub, skip init and just verify remote:</span>
+git remote -v</div>
+      <div class="git-note">Replace <code>YOUR_USERNAME</code> with your actual GitHub username. Make sure the repo exists on GitHub first (create it at github.com/new — do NOT initialise with a README).</div>
+    </div>
+
+    <div class="git-step">
+      <div class="git-step-header">Step 2 — Update .gitignore before anything else</div>
+      <div class="git-cmd">
+cat >> .gitignore << 'EOF'
+
+# AI context files
+memory.json
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Local env
+.env.local
+.env*.local
+EOF
+
+git add .gitignore
+git commit -m "chore: update .gitignore (memory.json, OS files, env)"</div>
+      <div class="git-note">Do this first so memory.json never gets re-committed accidentally.</div>
+    </div>
+
+    <div class="git-step">
+      <div class="git-step-header">Step 3 — Commit: delete junk files</div>
+      <div class="git-cmd">
+git rm -r "randoms YES/"
+git rm memory.json install_fonts.sh Prd
+git rm EXTENSION_COMPLETE.md LANDING_PAGE_UPDATE.md LEARNING_MODULE.md ROUTES_RESTRUCTURED.md
+git rm extension/ASSETS_SETUP.md extension/EXTENSION_PLAN.md \
+       extension/IMPLEMENTATION_SUMMARY.md extension/QUICK_REFERENCE.md \
+       extension/TESTING_GUIDE.md extension/fonts/README.md public/fonts/README.md
+
+git commit -m "chore: remove scratch files, AI context, and internal dev notes"</div>
+      <div class="git-note">This is the biggest cleanup commit. Keeping it separate makes it easy to audit what was deleted.</div>
+    </div>
+
+    <div class="git-step">
+      <div class="git-step-header">Step 4 — Commit: rename public assets (fix spaces)</div>
+      <div class="git-cmd">
+cd public
+git mv "lexi app logo.png" lexi-logo.png
+git mv "lexi app logo.svg" lexi-logo.svg
+git mv "lexi app.png" lexi-hero.png
+git mv 1.svg hero-illustration.svg
+cd ..
+
+<span style="color:#6c7086"># Update any src/ references (check first):</span>
+grep -r "lexi app\|\"1\.svg\"\|'1\.svg'" src/ --include="*.tsx" -l
+
+git add -A
+git commit -m "chore: rename public assets (remove spaces, descriptive names)"</div>
+    </div>
+
+    <div class="git-step">
+      <div class="git-step-header">Step 5 — Commit: remove duplicate components</div>
+      <div class="git-cmd">
+git rm src/components/layout/Header.tsx
+git rm src/components/landing/LandingHeader.tsx
+
+<span style="color:#6c7086"># Consolidate extension content scripts:</span>
+git rm extension/content.js
+git mv extension/content-enhanced.js extension/content.js
+
+git add -A
+git commit -m "refactor: remove unused Header.tsx, LandingHeader.tsx; consolidate extension content script"</div>
+    </div>
+
+    <div class="git-step">
+      <div class="git-step-header">Step 6 — Commit: migrate config files to correct extensions</div>
+      <div class="git-cmd">
+git mv next.config.js next.config.mjs
+git mv tailwind.config.js tailwind.config.ts
+git mv postcss.config.js postcss.config.mjs
+
+<span style="color:#6c7086"># Edit each file to use ESM exports (see Prompts tab for exact changes)
+# Then stage all:</span>
+git add -A
+git commit -m "chore: migrate config files to .mjs/.ts, convert to ESM exports"</div>
+    </div>
+
+    <div class="git-step">
+      <div class="git-step-header">Step 7 — Commit: rename routes</div>
+      <div class="git-cmd">
+mkdir -p src/app/learn/writing src/app/reader src/app/chat
+
+git mv src/app/learn-writing/page.tsx src/app/learn/writing/page.tsx
+git mv src/app/lexi-tool/page.tsx     src/app/reader/page.tsx
+git mv src/app/lexi-mate/page.tsx     src/app/chat/page.tsx
+
+rmdir src/app/learn-writing src/app/lexi-tool src/app/lexi-mate
+
+<span style="color:#6c7086"># Update all href references in source files, then:</span>
+git add -A
+git commit -m "refactor: rename routes (learn-writing→learn/writing, lexi-tool→reader, lexi-mate→chat)"</div>
+    </div>
+
+    <div class="git-step">
+      <div class="git-step-header">Step 8 — Commit: move PRD to docs/</div>
+      <div class="git-cmd">
+mkdir -p docs
+cp Prd docs/PRD.md
+git add docs/PRD.md
+git rm Prd
+
+git commit -m "docs: move PRD to docs/PRD.md"</div>
+    </div>
+
+    <div class="git-step">
+      <div class="git-step-header">Step 9 — Final check before pushing</div>
+      <div class="git-cmd">
+<span style="color:#6c7086"># TypeScript must be clean:</span>
+npx tsc --noEmit
+
+<span style="color:#6c7086"># Lint must pass:</span>
+npm run lint
+
+<span style="color:#6c7086"># App must still start:</span>
+npm run dev
+
+<span style="color:#6c7086"># Review the full commit log:</span>
+git log --oneline</div>
+      <div class="git-note">Do NOT push until tsc --noEmit passes with zero errors. If it fails after config renames, the most common issue is TypeScript not finding the new .mjs config — check tsconfig.json include/exclude patterns.</div>
+    </div>
+
+    <div class="git-step">
+      <div class="git-step-header">Step 10 — Push to GitHub</div>
+      <div class="git-cmd">
+<span style="color:#6c7086"># First push (sets upstream):</span>
+git push -u origin main
+
+<span style="color:#6c7086"># If your branch is named master:</span>
+git push -u origin master
+
+<span style="color:#6c7086"># If you get a "rejected" error because remote has commits you don't:</span>
+git pull --rebase origin main
+git push origin main</div>
+      <div class="git-note">The <code>-u</code> flag sets the upstream so future pushes are just <code>git push</code>. After this, visit your GitHub repo — the messy files should be gone and the commit history should show all 8 clean commits.</div>
+    </div>
+
+    <div class="git-step">
+      <div class="git-step-header">Bonus — Add a branch protection rule on GitHub</div>
+      <div class="git-cmd">
+<span style="color:#6c7086"># On GitHub.com: Settings → Branches → Add rule
+# Branch name pattern: main
+# Enable: "Require a pull request before merging"
+# Enable: "Require status checks to pass"
+#
+# Add a basic CI check in .github/workflows/ci.yml:</span>
+
+mkdir -p .github/workflows
+cat > .github/workflows/ci.yml << 'EOF'
+name: CI
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '18' }
+      - run: npm ci
+      - run: npm run type-check
+      - run: npm run lint
+EOF
+
+git add .github/workflows/ci.yml
+git commit -m "ci: add basic TypeScript + lint check"
+git push</div>
+      <div class="git-note">This makes the repo look professional to contributors and prevents future broken commits.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggle(header) {
+  const body = header.nextElementSibling;
+  const chevron = header.querySelector('.chevron');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  chevron.classList.toggle('open', !isOpen);
+}
+
+function copyP(btn) {
+  const box = btn.previousElementSibling;
+  navigator.clipboard.writeText(box.textContent).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy prompt'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+</script>
+</body>
+</html>

@@ -57,7 +57,7 @@ export default function LandingPage() {
                   A dyslexia-friendly companion that transforms text into an accessible, readable, and engaging experience — built for every learner.
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <Link href="/lexi-tool">
+                  <Link href="/reader">
                     <Button size="lg" className="h-8 px-5 text-xs">Try the Demo</Button>
                   </Link>
                   <a href="#problem">
@@ -307,7 +307,7 @@ export default function LandingPage() {
               <p className="text-muted-foreground mb-4 max-w-xl mx-auto text-xs md:text-sm">
                 Launch the fully-functional prototype locally and test real-time text transformation, text-to-speech, and our suite of adaptive reading tools.
               </p>
-              <Link href="/lexi-tool">
+              <Link href="/reader">
                 <Button size="lg" className="h-8 px-5 text-xs">Launch Local Demo</Button>
               </Link>
             </div>
@@ -533,5 +533,4 @@ function AudiencePill({ label, Icon }: { label: string; Icon: React.ComponentTyp
     </motion.div>
   )
 }
-
 

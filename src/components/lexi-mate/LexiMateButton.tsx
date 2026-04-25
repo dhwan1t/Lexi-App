@@ -72,7 +72,7 @@ export default function LexiMateButton() {
             </div>
 
             {/* Open Full Chat button */}
-            <Link href="/lexi-mate" onClick={() => setIsExpanded(false)}>
+            <Link href="/chat" onClick={() => setIsExpanded(false)}>
               <Button className="w-full bg-blue-600 text-white font-semibold rounded-full px-3 py-1.5 text-xs hover:bg-blue-700">
                 Open Full Chat
               </Button>
@@ -83,4 +83,3 @@ export default function LexiMateButton() {
     </div>
   )
 }
-

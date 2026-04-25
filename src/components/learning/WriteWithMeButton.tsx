@@ -6,7 +6,7 @@ import { motion } from 'framer-motion'
 
 export default function WriteWithMeButton() {
   return (
-    <Link href="/learn-writing">
+    <Link href="/learn/writing">
       <motion.button
         className="group relative px-8 py-4 bg-gradient-to-r from-[#2563eb] to-[#3b82f6] text-white font-semibold rounded-lg shadow-md overflow-hidden cursor-pointer"
         whileHover={{ scale: 1.05 }}
@@ -37,4 +37,3 @@ export default function WriteWithMeButton() {
     </Link>
   )
 }
-

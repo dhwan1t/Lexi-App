@@ -40,7 +40,7 @@ class ExtensionBackground {
             
             // Open welcome page
             chrome.tabs.create({
-                url: 'http://localhost:3000/lexi-tool',
+                url: 'http://localhost:3000/reader',
                 active: true
             });
         } catch (error) {

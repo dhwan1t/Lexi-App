@@ -9,7 +9,6 @@
     "start": "next start -p 3000",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
-    "build-extension": "npm run build:extension",
     "build:extension": "webpack --config webpack.extension.config.js"
   },
   "dependencies": {

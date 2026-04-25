@@ -76,3 +76,4 @@ pids
 # Temporary files
 tmp/
 temp/
+memory.json

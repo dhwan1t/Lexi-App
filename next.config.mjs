@@ -1,7 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  swcMinify: true,
   webpack: (config, { isServer }) => {
     // Handle font files
     config.module.rules.push({
@@ -29,4 +28,4 @@ const nextConfig = {
   },
 }
 
-module.exports = nextConfig
+export default nextConfig
